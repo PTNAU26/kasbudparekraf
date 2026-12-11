@@ -1,0 +1,3240 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KasBudparekraf • OIKN Real-Time Treasury Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    if (typeof tailwind !== "undefined") {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #F5F5F4;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #FAFAF9;
+      --bg-sidebar: #18181B;
+      --text-sidebar: #FAFAFA;
+      --text-main: #18181B;
+      --text-muted: #71717A;
+      --border-color: #E4E4E7;
+      --accent: #0D9488;
+      --accent-hover: #0F766E;
+      --accent-soft: #F0FDFA;
+      --accent-text: #0F766E;
+      --card-radius: 8px;
+      --card-shadow: none;
+    }
+
+    [data-ui-theme="compact"] {
+      --bg-app: #F5F5F4; --bg-surface: #FFFFFF; --bg-subtle: #FAFAF9;
+      --bg-sidebar: #18181B; --text-sidebar: #FAFAFA; --text-main: #18181B;
+      --text-muted: #71717A; --border-color: #E4E4E7; --accent: #0D9488;
+      --accent-hover: #0F766E; --accent-soft: #F0FDFA; --accent-text: #0F766E;
+      --card-radius: 8px; --card-shadow: none;
+    }
+
+    [data-ui-theme="classic"] {
+      --bg-app: #F4F6F9; --bg-surface: #FFFFFF; --bg-subtle: #F8FAFC;
+      --bg-sidebar: #1E293B; --text-sidebar: #F1F5F9; --text-main: #0F172A;
+      --text-muted: #64748B; --border-color: #E2E8F0; --accent: #2563EB;
+      --accent-hover: #1D4ED8; --accent-soft: #EFF6FF; --accent-text: #1D4ED8;
+      --card-radius: 12px; --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-ui-theme="nusantara"] {
+      --bg-app: #F3F7F5; --bg-surface: #FFFFFF; --bg-subtle: #F7FAF8;
+      --bg-sidebar: #064E3B; --text-sidebar: #ECFDF5; --text-main: #06281E;
+      --text-muted: #527065; --border-color: #D9E5DF; --accent: #059669;
+      --accent-hover: #047857; --accent-soft: #ECFDF5; --accent-text: #047857;
+      --card-radius: 14px; --card-shadow: 0 2px 8px rgba(6, 78, 59, 0.05);
+    }
+
+    html.dark { color-scheme: dark; }
+    [data-ui-theme="dark"] {
+      --bg-app: #09090B; --bg-surface: #111114; --bg-subtle: #18181C;
+      --bg-sidebar: #0D0D10; --text-sidebar: #F4F4F5; --text-main: #F4F4F5;
+      --text-muted: #8E8E98; --border-color: #232329; --accent: #0D9488;
+      --accent-hover: #0F766E; --accent-soft: rgba(20, 184, 166, 0.12); --accent-text: #2DD4BF;
+      --card-radius: 8px; --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+    [data-ui-theme="dark"] .bg-slate-100 { background-color: #1C1C22 !important; color: #A1A1AA !important; border: 1px solid #2A2A32; }
+    [data-ui-theme="dark"] .bg-emerald-50,
+    [data-ui-theme="dark"] .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.12) !important; color: #34D399 !important; border: 1px solid rgba(16, 185, 129, 0.22); }
+    [data-ui-theme="dark"] .bg-rose-50 { background-color: rgba(244, 63, 94, 0.12) !important; color: #FB7185 !important; border: 1px solid rgba(244, 63, 94, 0.22); }
+    [data-ui-theme="dark"] .bg-rose-50:hover { background-color: rgba(244, 63, 94, 0.2) !important; }
+    [data-ui-theme="dark"] .bg-amber-50 { background-color: rgba(245, 158, 11, 0.12) !important; color: #FBBF24 !important; border: 1px solid rgba(245, 158, 11, 0.22); }
+    [data-ui-theme="dark"] .bg-blue-50 { background-color: rgba(59, 130, 246, 0.12) !important; color: #60A5FA !important; border: 1px solid rgba(59, 130, 246, 0.22); }
+    [data-ui-theme="dark"] .bg-indigo-50 { background-color: rgba(99, 102, 241, 0.12) !important; color: #818CF8 !important; border: 1px solid rgba(99, 102, 241, 0.22); }
+    [data-ui-theme="dark"] .bg-sky-50 { background-color: rgba(14, 165, 233, 0.12) !important; color: #38BDF8 !important; border: 1px solid rgba(14, 165, 233, 0.22); }
+
+    [data-ui-theme="topnav"] {
+      --bg-app: #F8FAFC; --bg-surface: #FFFFFF; --bg-subtle: #F1F5F9;
+      --bg-sidebar: #FFFFFF; --text-sidebar: #0F172A; --text-main: #0F172A;
+      --text-muted: #64748B; --border-color: #E2E8F0; --accent: #4F46E5;
+      --accent-hover: #4338CA; --accent-soft: #EEF2FF; --accent-text: #4338CA;
+      --card-radius: 16px; --card-shadow: 0 2px 10px rgba(79, 70, 229, 0.05);
+    }
+
+    body { background-color: var(--bg-app); color: var(--text-main); transition: background-color 0.22s ease, color 0.22s ease; }
+
+    .ui-surface { background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--card-radius); box-shadow: var(--card-shadow); }
+    .ui-surface-hover { transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+    .ui-surface-hover:hover { transform: translate3d(0, -2px, 0); }
+    .ui-subtle { background-color: var(--bg-subtle); border: 1px solid var(--border-color); }
+    .ui-sidebar { background-color: var(--bg-sidebar); color: var(--text-sidebar); border-color: var(--border-color); }
+    .ui-accent-btn { background-color: var(--accent); color: #FFFFFF; transition: background-color 0.15s ease, transform 0.15s cubic-bezier(0.22, 1, 0.36, 1); }
+    .ui-accent-btn:hover { background-color: var(--accent-hover); }
+    .ui-accent-btn:active { transform: scale(0.97); }
+    .ui-accent-pill { background-color: var(--accent-soft); color: var(--accent-text); }
+    .ui-muted { color: var(--text-muted); }
+    .ui-border { border-color: var(--border-color); }
+
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .spring-btn { transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease; }
+    .spring-btn:active { transform: scale(0.96); }
+
+    /* Sidebar Hide-and-Seek Animation & Edge Peek */
+    #app-sidebar {
+      transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .nav-tab {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, opacity 0.18s ease;
+    }
+    .nav-tab:hover { transform: translateX(3px); }
+    #sidebar-peek-handle {
+      display: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    @media (min-width: 1024px) {
+      body.sidebar-hidden #app-sidebar {
+        width: 0 !important; min-width: 0 !important; overflow: hidden !important;
+        border-right-width: 0 !important; opacity: 0; pointer-events: none;
+        transform: translateX(-20px) scale(0.98);
+      }
+      body.sidebar-hidden #sidebar-peek-handle {
+        display: inline-flex;
+        transform: translateX(-68%);
+      }
+      body.sidebar-hidden #sidebar-peek-handle:hover {
+        transform: translateX(0);
+      }
+    }
+    @media (max-width: 1023px) {
+      #app-sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 260px; transform: translateX(-100%); }
+      body.sidebar-mobile-open #app-sidebar { transform: translateX(0); }
+    }
+
+    .swipe-wrapper { position: relative; overflow: hidden; touch-action: pan-y; border-radius: var(--card-radius); border: 1px solid var(--border-color); }
+    .swipe-content { position: relative; z-index: 2; background-color: var(--bg-surface); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); user-select: none; }
+    .swipe-content.dragging { transition: none; cursor: grabbing; }
+
+    @keyframes drawerIn { 0% { opacity: 0; transform: translateX(24px); } 100% { opacity: 1; transform: translateX(0); } }
+    .drawer-in { animation: drawerIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes modalIn { 0% { opacity: 0; transform: scale(0.95) translateY(10px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    .modal-in { animation: modalIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    [data-ui-theme="topnav"] #app-shell { flex-direction: column; }
+    [data-ui-theme="topnav"] #app-sidebar {
+      width: 100% !important; height: auto; position: sticky; top: 0;
+      border-right: none; border-bottom: 1px solid var(--border-color);
+      flex-direction: row; align-items: center; padding: 0 1rem;
+      transform: none !important; opacity: 1 !important; pointer-events: auto !important;
+    }
+    [data-ui-theme="topnav"] #sidebar-nav { flex-direction: row; padding: 0.5rem 0; }
+    [data-ui-theme="topnav"] #sidebar-footer { display: none; }
+    body.sidebar-hidden[data-ui-theme="topnav"] #app-sidebar { display: none !important; }
+
+    @media print {
+      #app-sidebar, header button, #modal-tx, #modal-detail, #modal-confirm, #modal-prayer, #modal-tutorial, #toast-container, #lock-screen { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .ui-surface { border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+    }
+
+    /* Smooth Scrolling, Scroll Reveal & Gesture Motion */
+    html { scroll-behavior: smooth; }
+    #scroll-progress-bar {
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 60;
+      background-color: var(--accent); transition: width 0.08s linear; pointer-events: none;
+    }
+    body.is-scrolled header {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+    .reveal-item {
+      opacity: 0; transform: translate3d(0, 8px, 0);
+      transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .reveal-item.is-visible {
+      opacity: 1; transform: translate3d(0, 0, 0); will-change: auto;
+    }
+    #btn-scroll-top {
+      opacity: 0; transform: translateY(16px) scale(0.92); pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #btn-scroll-top.visible {
+      opacity: 1; transform: translateY(0) scale(1); pointer-events: auto;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-item { opacity: 1 !important; transform: none !important; transition: none !important; }
+      #app-sidebar, .nav-tab, .spring-btn, #btn-scroll-top { transition: none !important; }
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.28); border-radius: 9999px; }
+  </style>
+</head>
+<body data-ui-theme="compact" class="min-h-screen antialiased">
+  <div id="scroll-progress-bar"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-sidebar-backdrop" class="fixed inset-0 z-20 bg-slate-950/50 hidden lg:hidden"></div>
+
+  <!-- HIDE-AND-SEEK SIDEBAR EDGE PEEK HANDLE -->
+  <button id="sidebar-peek-handle" type="button" title="Munculkan Menu Sidebar (Tombol B)"
+    class="fixed left-0 top-1/2 -translate-y-1/2 z-40 items-center gap-1.5 pl-2.5 pr-3 py-2.5 rounded-r-xl shadow-lg text-xs font-semibold ui-accent-btn">
+    <i data-lucide="panel-left" class="w-4 h-4"></i>
+    <span>Menu</span>
+  </button>
+
+  <!-- SECURITY PIN LOCK SCREEN OVERLAY -->
+  <div id="lock-screen" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-slate-950/90 ">
+    <div class="modal-in w-full max-w-sm ui-surface p-6 space-y-5 text-center">
+      <div class="w-12 h-12 rounded-xl mx-auto ui-accent-pill flex items-center justify-center">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h2 class="text-base font-bold">Dashboard Terkunci</h2>
+        <p class="text-xs ui-muted mt-1">Masukkan PIN Keamanan Bendahara Budparekraf OIKN untuk membuka akses data.</p>
+      </div>
+      <form id="form-unlock" class="space-y-3">
+        <input id="unlock-pin-input" type="password" inputmode="numeric" maxlength="12" required placeholder="Masukkan PIN Keamanan"
+          class="num w-full text-center tracking-widest px-4 py-2.5 rounded-lg text-sm font-bold ui-subtle focus:outline-none" />
+        <p id="unlock-error" class="text-[11px] text-rose-600 hidden font-semibold">PIN salah. Silakan coba kembali.</p>
+        <button type="submit" class="w-full spring-btn py-2.5 rounded-lg text-xs font-semibold ui-accent-btn">Buka Akses Dashboard</button>
+      </form>
+      <p class="text-[10px] ui-muted">Dilindungi hash SHA-256 &amp; isolasi sesi lokal.</p>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR -->
+    <aside id="app-sidebar" class="ui-sidebar lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen border-r flex flex-col justify-between z-30">
+      <div class="flex flex-col w-full">
+        <div class="px-4 py-3.5 flex items-center justify-between gap-2 border-b border-white/10">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color: var(--accent); color: #fff;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <path d="M3 10h18"/>
+                <path d="M7 15h4"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold tracking-tight truncate">KasBudparekraf</p>
+              <p class="text-[11px] opacity-70 truncate">Otorita IKN • Terenkripsi</p>
+            </div>
+          </div>
+          <button id="btn-close-mobile-sidebar" type="button" class="lg:hidden p-1.5 rounded-lg bg-white/10">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <nav id="sidebar-nav" class="p-2.5 flex flex-col gap-1 overflow-x-auto" aria-label="Navigasi">
+          <button data-tab="overview" class="nav-tab active spring-btn shrink-0 flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-semibold">
+            <span class="flex items-center gap-2.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Ringkasan Kas</span></span>
+          </button>
+          <button data-tab="bku" class="nav-tab spring-btn shrink-0 flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium opacity-80 hover:opacity-100">
+            <span class="flex items-center gap-2.5"><i data-lucide="arrow-left-right" class="w-4 h-4"></i><span>Uang Masuk &amp; Keluar</span></span>
+            <span id="badge-pending-spj" class="num px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-400 text-slate-900">0</span>
+          </button>
+          <button data-tab="logs" class="nav-tab spring-btn shrink-0 flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium opacity-80 hover:opacity-100">
+            <span class="flex items-center gap-2.5"><i data-lucide="history" class="w-4 h-4"></i><span>Log Perubahan</span></span>
+            <span id="badge-logs-count" class="num px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-white/15">0</span>
+          </button>
+          <button data-tab="scan" class="nav-tab spring-btn shrink-0 flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium opacity-80 hover:opacity-100">
+            <span class="flex items-center gap-2.5"><i data-lucide="camera" class="w-4 h-4"></i><span>Scan Dokumen</span></span>
+          </button>
+          <button data-tab="cashflow" class="nav-tab spring-btn shrink-0 flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium opacity-80 hover:opacity-100">
+            <span class="flex items-center gap-2.5"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>Rekap &amp; Ekspor</span></span>
+          </button>
+          <button data-tab="settings" class="nav-tab spring-btn shrink-0 flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium opacity-80 hover:opacity-100">
+            <span class="flex items-center gap-2.5"><i data-lucide="shield-check" class="w-4 h-4"></i><span>Pengaturan</span></span>
+          </button>
+        </nav>
+      </div>
+
+      <div id="sidebar-footer" class="p-3.5 border-t border-white/10 text-[11px] opacity-85 space-y-2">
+        <div class="flex items-center justify-between">
+          <span>Sinkronisasi</span>
+          <span id="sidebar-sync-badge" class="inline-flex items-center gap-1 font-semibold text-amber-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> Lokal
+          </span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-open-tutorial" type="button" class="flex-1 spring-btn inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/15">
+            <i data-lucide="sparkles" class="w-3 h-3"></i> Panduan
+          </button>
+          <button id="btn-lock-now" type="button" title="Kunci Layar" class="spring-btn inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/15">
+            <i data-lucide="lock" class="w-3 h-3"></i>
+          </button>
+        </div>
+        <button id="btn-open-disclaimer" type="button" class="w-full spring-btn py-1.5 px-2.5 rounded-lg bg-white/10 hover:bg-white/15 text-left flex items-center justify-between text-[11px]">
+          <span>Disclaimer &amp; Payung Hukum</span>
+          <i data-lucide="scale" class="w-3 h-3"></i>
+        </button>
+        <p class="text-[9px] opacity-60 leading-tight">Rekap pribadi • Bukan sistem resmi OIKN</p>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 px-4 sm:px-6 py-3 border-b ui-border flex flex-wrap items-center justify-between gap-3" style="background-color: var(--bg-surface);">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="btn-toggle-sidebar" type="button" title="Sembunyikan / Tampilkan Sidebar (Tombol B)" class="spring-btn p-2 rounded-lg ui-subtle hover:opacity-85 shrink-0">
+            <i data-lucide="panel-left" class="w-4 h-4"></i>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 id="page-title" class="text-sm sm:text-base font-bold tracking-tight truncate">Ringkasan Kas Masuk &amp; Keluar</h1>
+              <span id="header-sync-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Lokal
+              </span>
+            </div>
+            <p class="text-[11px] ui-muted truncate">Direktorat Budparekraf OIKN • <span id="active-role-label" class="font-semibold">Bendahara</span></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-mobile-lock" type="button" class="lg:hidden spring-btn p-2 rounded-lg ui-subtle" title="Kunci Layar">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-mobile-tutorial" type="button" class="lg:hidden spring-btn p-2 rounded-lg ui-subtle" title="Tutorial">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-toggle-dark" type="button" class="spring-btn p-2 rounded-lg ui-subtle hover:opacity-85" title="Mode Gelap / Terang (D)">
+            <i data-lucide="moon" id="dark-toggle-icon" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-sync" type="button" class="spring-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium ui-subtle hover:opacity-85">
+            <i data-lucide="refresh-cw" id="sync-icon" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Sinkronkan</span>
+          </button>
+          <button id="btn-new-tx" type="button" class="spring-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold ui-accent-btn">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Catat Uang Masuk / Keluar</span>
+            <span class="sm:hidden">Catat</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTENT -->
+      <main class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-5">
+
+        <!-- VIEW 1: RINGKASAN KAS -->
+        <section id="view-overview" class="tab-view space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div class="ui-surface ui-surface-hover p-4">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-medium ui-muted">Saldo Kas Saat Ini</span>
+                <i data-lucide="wallet" class="w-4 h-4" style="color: var(--accent);"></i>
+              </div>
+              <p id="kpi-balance" class="num text-xl font-bold">Rp 0</p>
+              <div class="mt-2.5 pt-2 border-t ui-border flex items-center justify-between text-[11px] ui-muted">
+                <span id="kpi-bank-split" class="num">Bank: Rp 0</span>
+                <span id="kpi-cash-split" class="num">Tunai: Rp 0</span>
+              </div>
+            </div>
+
+            <div class="ui-surface ui-surface-hover p-4">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-medium ui-muted">Total Uang Masuk</span>
+                <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-600"></i>
+              </div>
+              <p id="kpi-inflow" class="num text-xl font-bold text-emerald-600">Rp 0</p>
+              <p id="kpi-inflow-count" class="mt-2.5 pt-2 border-t ui-border text-[11px] ui-muted">0 transaksi masuk</p>
+            </div>
+
+            <div class="ui-surface ui-surface-hover p-4">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-medium ui-muted">Total Uang Keluar</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-600"></i>
+              </div>
+              <p id="kpi-outflow" class="num text-xl font-bold text-rose-600">Rp 0</p>
+              <p id="kpi-outflow-count" class="mt-2.5 pt-2 border-t ui-border text-[11px] ui-muted">0 transaksi keluar</p>
+            </div>
+
+            <div class="ui-surface ui-surface-hover p-4">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-medium ui-muted">Sisa Pagu Anggaran</span>
+                <i data-lucide="pie-chart" class="w-4 h-4 text-amber-600"></i>
+              </div>
+              <p id="kpi-sisa-pagu" class="num text-xl font-bold">Rp 0</p>
+              <div class="mt-2.5 pt-2 border-t ui-border flex items-center justify-between text-[11px] ui-muted">
+                <span>Serapan Pagu</span>
+                <span id="kpi-pagu-pct" class="num font-semibold" style="color: var(--accent-text);">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="ui-surface lg:col-span-2 p-4">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h2 class="text-sm font-bold">Grafik Uang Masuk vs Uang Keluar</h2>
+                  <p class="text-[11px] ui-muted">Otomatis terisi real-time saat transaksi dicatat</p>
+                </div>
+                <span class="num text-[11px] px-2 py-0.5 rounded ui-accent-pill font-semibold">TA 2026</span>
+              </div>
+              <div class="relative h-72"><canvas id="chart-cashflow"></canvas></div>
+            </div>
+
+            <div class="ui-surface p-4">
+              <div class="mb-3">
+                <h2 class="text-sm font-bold">Pengeluaran per Sub-Bidang</h2>
+                <p class="text-[11px] ui-muted">Proporsi belanja Budparekraf</p>
+              </div>
+              <div class="relative h-72"><canvas id="chart-subprogram"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="ui-surface p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold">Serapan per Sub-Program</h2>
+                <button data-goto-tab="settings" class="text-[11px] font-semibold hover:underline" style="color: var(--accent-text);">Atur Pagu &rarr;</button>
+              </div>
+              <div id="pagu-list" class="space-y-3.5"></div>
+            </div>
+
+            <div class="ui-surface p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold">Transaksi Terbaru</h2>
+                <button data-goto-tab="bku" class="text-[11px] font-semibold hover:underline" style="color: var(--accent-text);">Lihat Semua &rarr;</button>
+              </div>
+              <div id="recent-list" class="divide-y ui-border"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: UANG MASUK & KELUAR -->
+        <section id="view-bku" class="tab-view hidden space-y-4">
+          <div class="ui-surface p-3.5 space-y-3">
+            <div class="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 ui-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="search-tx" type="text" placeholder="Cari uraian, no. bukti, atau pihak terkait (Tekan '/')..."
+                  class="w-full pl-9 pr-3 py-2 rounded-lg text-xs ui-subtle focus:outline-none" />
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="filter-type" class="px-3 py-2 rounded-lg text-xs font-medium ui-subtle focus:outline-none">
+                  <option value="all">Semua (Masuk &amp; Keluar)</option>
+                  <option value="masuk">Uang Masuk Saja</option>
+                  <option value="keluar">Uang Keluar Saja</option>
+                </select>
+                <select id="filter-sub" class="px-3 py-2 rounded-lg text-xs font-medium ui-subtle focus:outline-none">
+                  <option value="all">Semua Sub-Bidang</option>
+                  <option value="Kebudayaan & Adat">Kebudayaan &amp; Adat</option>
+                  <option value="Pariwisata & Ekowisata">Pariwisata &amp; Ekowisata</option>
+                  <option value="Ekonomi Kreatif & UMKM">Ekonomi Kreatif &amp; UMKM</option>
+                  <option value="Operasional Sekretariat">Operasional Sekretariat</option>
+                </select>
+                <select id="filter-book" class="px-3 py-2 rounded-lg text-xs font-medium ui-subtle focus:outline-none">
+                  <option value="ALL">Semua Rekening/Kas</option>
+                  <option value="Bank/CMS">Bank / CMS</option>
+                  <option value="Kas Tunai">Kas Tunai</option>
+                  <option value="KKP">KKP</option>
+                </select>
+                <input id="filter-month" type="month" title="Filter Bulan" class="num px-3 py-1.5 rounded-lg text-xs font-medium ui-subtle focus:outline-none" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] ui-muted pt-2 border-t ui-border">
+              <span class="flex items-center gap-1.5">
+                <i data-lucide="move-horizontal" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                <span><b>Gesture Motion:</b> Geser baris ke <b>kanan</b> untuk verifikasi cepat, ke <b>kiri</b> untuk detail/hapus.</span>
+              </span>
+              <span id="tx-count-label" class="num font-semibold">0 transaksi</span>
+            </div>
+          </div>
+
+          <div id="tx-list" class="space-y-2"></div>
+        </section>
+
+        <!-- VIEW 3: LOG PERUBAHAN DATA BENDAHARA -->
+        <section id="view-logs" class="tab-view hidden space-y-4">
+          <div class="ui-surface p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b ui-border">
+              <div>
+                <h2 class="text-sm font-bold flex items-center gap-2">
+                  <i data-lucide="history" class="w-4 h-4" style="color: var(--accent);"></i>
+                  Log Aktivitas &amp; Perubahan Data Bendahara
+                </h2>
+                <p class="text-xs ui-muted mt-0.5">Rekam jejak otomatis setiap tambah, verifikasi, hapus, atau perubahan pagu yang dilakukan bendahara.</p>
+              </div>
+              <select id="filter-log-action" class="px-3 py-1.5 rounded-lg text-xs font-medium ui-subtle focus:outline-none">
+                <option value="ALL">Semua Aktivitas</option>
+                <option value="TAMBAH">Tambah Transaksi</option>
+                <option value="UBAH">Ubah Transaksi</option>
+                <option value="VERIFIKASI">Verifikasi Status</option>
+                <option value="HAPUS">Hapus Data</option>
+                <option value="SISTEM">Pengaturan &amp; Keamanan</option>
+              </select>
+            </div>
+            <div id="audit-log-list" class="space-y-2 max-h-[540px] overflow-y-auto pr-1 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3.5: SCAN DOKUMEN HARD COPY (OCR -> DASHBOARD) -->
+        <section id="view-scan" class="tab-view hidden space-y-4">
+          <div class="ui-surface p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b ui-border">
+              <div>
+                <h2 class="text-sm font-bold flex items-center gap-2">
+                  <i data-lucide="scan-text" class="w-4 h-4" style="color: var(--accent);"></i>
+                  Import &amp; Terjemahkan Dokumen Hard Copy (Foto / Struk / Kuitansi)
+                </h2>
+                <p class="text-xs ui-muted mt-0.5">Unggah foto kuitansi, nota, atau bukti transfer kertas. Sistem akan menajamkan gambar, membaca teks secara detail, dan menerjemahkannya langsung ke formulir transaksi.</p>
+              </div>
+              <span id="scan-confidence-badge" class="text-[10px] px-2.5 py-1 rounded-full font-semibold bg-slate-100 text-slate-600">Siap Memindai</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <!-- KIRI: UPLOAD, PREVIEW & RAW OCR -->
+              <div class="space-y-3.5">
+                <div class="p-4 rounded-lg ui-subtle border border-dashed ui-border text-center space-y-3">
+                  <div class="flex flex-wrap items-center justify-center gap-2">
+                    <label class="spring-btn cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold ui-accent-btn">
+                      <i data-lucide="upload" class="w-3.5 h-3.5"></i> Pilih Foto Dokumen
+                      <input id="input-scan-file" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    <label class="spring-btn cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium ui-surface">
+                      <i data-lucide="camera" class="w-3.5 h-3.5"></i> Foto Kamera
+                      <input id="input-scan-camera" type="file" accept="image/*" capture="environment" class="hidden" />
+                    </label>
+                  </div>
+                  <p class="text-[11px] ui-muted">Mendukung JPG, PNG, WEBP. Pastikan tulisan pada dokumen cukup terang dan tidak buram.</p>
+                  <div id="scan-preview-wrap" class="hidden pt-2">
+                    <img id="scan-preview-img" alt="Pratinjau Dokumen" class="max-h-56 mx-auto rounded-lg border ui-border object-contain bg-black/5" />
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <label class="inline-flex items-center gap-2 ui-muted cursor-pointer">
+                    <input id="scan-enhance-chk" type="checkbox" checked class="rounded" />
+                    <span>Tajamkan kontras kertas (Auto-Enhance)</span>
+                  </label>
+                  <button type="button" id="btn-run-ocr" class="spring-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-semibold ui-accent-btn">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Scan &amp; Terjemahkan Otomatis
+                  </button>
+                </div>
+
+                <div id="scan-progress-wrap" class="hidden space-y-1">
+                  <div class="flex justify-between text-[11px] ui-muted">
+                    <span id="scan-progress-text">Menyiapkan mesin OCR...</span>
+                    <span id="scan-progress-pct" class="num font-semibold">0%</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full overflow-hidden ui-subtle">
+                    <div id="scan-progress-bar" class="h-full transition-all duration-200" style="width: 0%; background-color: var(--accent);"></div>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-lg ui-subtle space-y-2 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-[11px]">Opsional: Gemini Vision (Tulisan Tangan / Nota Rumit)</span>
+                  </div>
+                  <div class="flex gap-2">
+                    <input id="scan-gemini-key" type="password" placeholder="Tempel Gemini API Key (opsional)..." class="num flex-1 px-2.5 py-1.5 rounded-lg ui-surface text-xs focus:outline-none" />
+                    <button type="button" id="btn-run-gemini-ocr" class="spring-btn px-3 py-1.5 rounded-lg font-semibold ui-surface text-[11px]">Scan AI Detail</button>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5 text-xs">
+                  <div class="flex items-center justify-between">
+                    <label for="scan-raw-text" class="font-semibold">Teks Hasil Pembacaan Dokumen</label>
+                    <button type="button" id="btn-reparse-scan" class="text-[11px] font-semibold hover:underline" style="color: var(--accent-text);">Terjemahkan Ulang ke Form &rarr;</button>
+                  </div>
+                  <textarea id="scan-raw-text" rows="5" placeholder="Hasil teks OCR dari foto dokumen akan muncul di sini (bisa juga tempel/edit teks manual lalu klik Terjemahkan Ulang)..." class="num w-full p-3 rounded-lg ui-subtle text-[11px] leading-relaxed focus:outline-none"></textarea>
+                </div>
+              </div>
+
+              <!-- KANAN: HASIL TERJEMAHAN KE FORM DASHBOARD -->
+              <form id="form-scan-tx" class="p-4 rounded-lg ui-subtle space-y-3.5 text-xs">
+                <div class="flex items-center justify-between pb-2 border-b ui-border">
+                  <h3 class="font-bold text-sm">Hasil Terjemahan ke Dashboard</h3>
+                  <span class="text-[10px] ui-muted">Periksa lalu simpan &amp; sinkronkan</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg ui-surface">
+                  <button type="button" data-scan-jenis="keluar" class="scan-jenis-btn py-2 rounded-md font-semibold ui-accent-btn">Uang Keluar</button>
+                  <button type="button" data-scan-jenis="masuk" class="scan-jenis-btn py-2 rounded-md font-medium ui-muted">Uang Masuk</button>
+                </div>
+                <input type="hidden" id="scan-jenis" value="keluar" />
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="scan-tanggal" class="block font-semibold mb-1">Tanggal</label>
+                    <input id="scan-tanggal" type="date" required class="num w-full px-3 py-2 rounded-lg ui-surface focus:outline-none" />
+                  </div>
+                  <div>
+                    <label for="scan-nobukti" class="block font-semibold mb-1">No. Bukti / Referensi</label>
+                    <input id="scan-nobukti" type="text" required placeholder="KWT / INV / BKK" class="num w-full px-3 py-2 rounded-lg ui-surface focus:outline-none" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="scan-subbidang" class="block font-semibold mb-1">Sub-Bidang Budparekraf</label>
+                    <select id="scan-subbidang" class="w-full px-3 py-2 rounded-lg ui-surface focus:outline-none">
+                      <option value="Kebudayaan & Adat">Kebudayaan &amp; Adat</option>
+                      <option value="Pariwisata & Ekowisata">Pariwisata &amp; Ekowisata</option>
+                      <option value="Ekonomi Kreatif & UMKM">Ekonomi Kreatif &amp; UMKM</option>
+                      <option value="Operasional Sekretariat">Operasional Sekretariat</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="scan-kategori" class="block font-semibold mb-1">Kategori</label>
+                    <select id="scan-kategori" class="w-full px-3 py-2 rounded-lg ui-surface focus:outline-none"></select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="scan-metode" class="block font-semibold mb-1">Rekening / Kas</label>
+                    <select id="scan-metode" class="w-full px-3 py-2 rounded-lg ui-surface focus:outline-none">
+                      <option value="Bank/CMS">Bank / CMS</option>
+                      <option value="Kas Tunai">Kas Tunai</option>
+                      <option value="KKP">KKP</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="scan-penerima" class="block font-semibold mb-1">Pihak Terkait / Rekanan</label>
+                    <input id="scan-penerima" type="text" required placeholder="Nama CV / Toko / Pihak" class="w-full px-3 py-2 rounded-lg ui-surface focus:outline-none" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="scan-nominal" class="block font-semibold mb-1">Nominal (Rp)</label>
+                  <div class="relative flex items-center">
+                    <span class="num text-xs font-bold ui-muted absolute left-3.5 pointer-events-none">Rp</span>
+                    <input id="scan-nominal" type="text" inputmode="numeric" required placeholder="0" class="currency-input num w-full pl-10 pr-3 py-2.5 rounded-lg text-sm font-bold ui-surface focus:outline-none" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="scan-uraian" class="block font-semibold mb-1">Keterangan / Uraian</label>
+                  <input id="scan-uraian" type="text" required placeholder="Ringkasan transaksi dari dokumen..." class="w-full px-3 py-2 rounded-lg ui-surface focus:outline-none" />
+                </div>
+
+                <div class="pt-2 flex justify-end">
+                  <button type="submit" class="w-full sm:w-auto spring-btn px-4 py-2.5 rounded-lg font-semibold ui-accent-btn">
+                    Konfirmasi &amp; Sinkronkan ke Dashboard
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: REKAP & EKSPOR -->
+        <section id="view-cashflow" class="tab-view hidden space-y-4">
+          <div class="ui-surface p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold">Rekapitulasi &amp; Ekspor Data</h2>
+              <p class="text-xs ui-muted">Unduh atau pulihkan data transaksi kas Budparekraf</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-export-csv" type="button" class="spring-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold ui-accent-btn">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Ekspor CSV (Excel)
+              </button>
+              <button id="btn-print-rekap" type="button" class="spring-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium ui-subtle">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak / PDF
+              </button>
+              <button id="btn-export-json" type="button" class="spring-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium ui-subtle">
+                <i data-lucide="file-json" class="w-3.5 h-3.5"></i> Backup JSON
+              </button>
+              <label class="spring-btn cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium ui-subtle">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Impor JSON
+                <input id="input-import-json" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div class="ui-surface p-5">
+            <h3 class="text-sm font-bold mb-3">Ringkasan per Rekening &amp; Sub-Bidang</h3>
+            <div id="rekap-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: PENGATURAN (SUB-TABS RAPI) -->
+        <section id="view-settings" class="tab-view hidden space-y-4">
+          <div class="ui-surface p-1.5 inline-flex flex-wrap gap-1">
+            <button type="button" data-settings-tab="cloud" class="settings-subtab spring-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold ui-accent-btn">Cloud &amp; Sync</button>
+            <button type="button" data-settings-tab="security" class="settings-subtab spring-btn px-3.5 py-1.5 rounded-lg text-xs font-medium ui-muted">Keamanan &amp; Hukum</button>
+            <button type="button" data-settings-tab="appearance" class="settings-subtab spring-btn px-3.5 py-1.5 rounded-lg text-xs font-medium ui-muted">Tampilan &amp; Pagu</button>
+          </div>
+
+          <div id="settings-panel-cloud" class="settings-panel space-y-4">
+
+          <!-- 3. FIREBASE REALTIME DATABASE + GITHUB -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="ui-surface p-5 space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-bold flex items-center gap-2">
+                    <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
+                    Koneksi Firebase Realtime Database
+                  </h2>
+                  <p class="text-xs ui-muted mt-0.5">Sinkronisasi transaksi &amp; log perubahan secara live lintas perangkat.</p>
+                </div>
+                <span id="fb-status-badge" class="text-[10px] px-2 py-0.5 rounded font-semibold bg-slate-100 text-slate-600 shrink-0">Belum Terhubung</span>
+              </div>
+
+              <form id="form-firebase" class="space-y-3 text-xs">
+                <div>
+                  <label for="fb-apikey" class="block font-semibold mb-1">Firebase API Key</label>
+                  <input id="fb-apikey" type="password" placeholder="AIzaSy..." class="num w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+                </div>
+                <div>
+                  <label for="fb-dburl" class="block font-semibold mb-1">Database URL</label>
+                  <input id="fb-dburl" type="url" placeholder="https://kas-budparekraf-default-rtdb.asia-southeast1.firebasedatabase.app" class="num w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+                </div>
+                <div>
+                  <label for="fb-projectid" class="block font-semibold mb-1">Project ID</label>
+                  <input id="fb-projectid" type="text" placeholder="kas-budparekraf-oikn" class="num w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+                </div>
+                <div class="pt-2 border-t ui-border space-y-2.5">
+                  <p class="text-[11px] ui-muted"><b>Login 1 User (Firebase Auth):</b> Isi jika database Anda dikunci dengan Security Rules <code>auth != null</code>. Password tidak disimpan di browser.</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label for="fb-auth-email" class="block font-semibold mb-1">Email Akun Firebase</label>
+                      <input id="fb-auth-email" type="email" placeholder="bendahara@ikn.go.id" class="w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+                    </div>
+                    <div>
+                      <label for="fb-auth-pass" class="block font-semibold mb-1">Password Akun</label>
+                      <input id="fb-auth-pass" type="password" placeholder="••••••••" class="w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+                    </div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="submit" class="spring-btn px-4 py-2 rounded-lg font-semibold ui-accent-btn">Hubungkan Real-Time</button>
+                  <button type="button" id="btn-fb-disconnect" class="spring-btn px-3 py-2 rounded-lg font-medium ui-subtle">Putuskan</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="ui-surface p-5 space-y-4">
+              <div>
+                <h2 class="text-sm font-bold flex items-center gap-2">
+                  <i data-lucide="git-branch" class="w-4 h-4"></i>
+                  Integrasi &amp; Hosting GitHub
+                </h2>
+                <p class="text-xs ui-muted mt-0.5">Push/Pull snapshot data JSON ke repository GitHub dan host aplikasi di GitHub Pages.</p>
+              </div>
+
+              <form id="form-github" class="space-y-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="gh-repo" class="block font-semibold mb-1">Repository (owner/repo)</label>
+                    <input id="gh-repo" type="text" placeholder="budparekraf-oikn/kas-dashboard" class="num w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+                  </div>
+                  <div>
+                    <label for="gh-branch" class="block font-semibold mb-1">Branch</label>
+                    <input id="gh-branch" type="text" value="main" placeholder="main" class="num w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+                  </div>
+                </div>
+                <div>
+                  <label for="gh-path" class="block font-semibold mb-1">Lokasi File JSON di Repo</label>
+                  <input id="gh-path" type="text" value="data/kas_budparekraf.json" class="num w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+                </div>
+                <div>
+                  <label for="gh-token" class="block font-semibold mb-1">GitHub Personal Access Token</label>
+                  <input id="gh-token" type="password" placeholder="github_pat_..." class="num w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+                </div>
+                <label class="inline-flex items-center gap-2 text-[11px] ui-muted cursor-pointer">
+                  <input id="gh-autosave" type="checkbox" checked class="rounded" />
+                  <span>Auto-Save otomatis ke GitHub setiap ada perubahan data</span>
+                </label>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" id="btn-gh-push" class="spring-btn px-3.5 py-2 rounded-lg font-semibold ui-accent-btn">Simpan Konfigurasi &amp; Push</button>
+                  <button type="button" id="btn-gh-pull" class="spring-btn px-3.5 py-2 rounded-lg font-medium ui-subtle">Pull dari GitHub</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          
+</div>
+
+<div id="settings-panel-security" class="settings-panel hidden space-y-4">
+
+          <!-- 1. KEAMANAN TINGKAT TINGGI & ANTI KEBOCORAN -->
+          <div class="ui-surface p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold flex items-center gap-2">
+                  <i data-lucide="shield-alert" class="w-4 h-4 text-emerald-600"></i>
+                  Keamanan &amp; Proteksi Kebocoran Data
+                </h2>
+                <p class="text-xs ui-muted mt-0.5">PIN dilindungi hash kriptografis SHA-256. Kredensial tidak pernah ditampilkan terbuka atau dicatat di log.</p>
+              </div>
+              <span id="pin-status-badge" class="text-[10px] px-2 py-0.5 rounded font-semibold bg-slate-100 text-slate-600">PIN Belum Aktif</span>
+            </div>
+
+            <form id="form-set-pin" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end text-xs">
+              <div>
+                <label for="sec-new-pin" class="block font-semibold mb-1">Buat / Ubah PIN Akses (Min. 4 digit)</label>
+                <input id="sec-new-pin" type="password" inputmode="numeric" minlength="4" maxlength="12" placeholder="Contoh: 123456" class="num w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+              </div>
+              <div>
+                <label for="sec-idle-lock" class="block font-semibold mb-1">Kunci Otomatis Jika Diam</label>
+                <select id="sec-idle-lock" class="w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none">
+                  <option value="0">Nonaktif (Manual)</option>
+                  <option value="5">5 Menit</option>
+                  <option value="15">15 Menit</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="submit" class="spring-btn px-4 py-2 rounded-lg font-semibold ui-accent-btn">Aktifkan / Simpan PIN</button>
+                <button type="button" id="btn-disable-pin" class="spring-btn px-3 py-2 rounded-lg font-medium ui-subtle">Matikan PIN</button>
+              </div>
+            </form>
+
+            <div class="pt-3 border-t ui-border flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="ui-muted">Hapus seluruh token Firebase &amp; GitHub dari perangkat ini jika selesai bertugas di komputer bersama.</span>
+              <button type="button" id="btn-wipe-creds" class="spring-btn px-3 py-1.5 rounded-lg font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100">Bersihkan Kredensial Sesi</button>
+            </div>
+          </div>
+
+          
+<!-- 3B. DISCLAIMER PRIBADI, T&C & PAYUNG HUKUM (moved to security panel via JS or placed cleanly) -->
+          <div class="ui-surface p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold flex items-center gap-2">
+                  <i data-lucide="scale" class="w-4 h-4" style="color: var(--accent);"></i>
+                  Disclaimer Sistem Pribadi (T&amp;C) &amp; Payung Hukum Bendahara
+                </h2>
+                <p class="text-xs ui-muted mt-0.5">Alat bantu rekapitulasi pribadi—bukan sistem resmi OIKN atau instansi pemerintah.</p>
+              
+              <button type="button" id="btn-open-disclaimer-settings" class="spring-btn px-3 py-1.5 rounded-lg text-xs font-semibold ui-accent-btn">
+                Baca T&amp;C &amp; Dasar Hukum
+              </button>
+            </div>
+          </div>
+
+          
+</div>
+
+<div id="settings-panel-appearance" class="settings-panel hidden space-y-4">
+
+          <!-- 2. PILIH TEMA UI/UX -->
+          <div class="ui-surface p-5 space-y-3">
+            <div>
+              <h2 class="text-sm font-bold">Tampilan &amp; Desain UI/UX</h2>
+              <p class="text-xs ui-muted">Default aktif: <b>Compact Ledger</b>. Pilih tema lain jika ingin mengubah suasana tampilan.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <button type="button" data-theme-id="compact" class="theme-chip spring-btn p-3 rounded-lg border ui-border text-left space-y-1">
+                <p class="text-xs font-bold">1. Compact Ledger</p>
+                <p class="text-[10px] opacity-75">Default • Teal &amp; Padat</p>
+              </button>
+              <button type="button" data-theme-id="classic" class="theme-chip spring-btn p-3 rounded-lg border ui-border text-left space-y-1">
+                <p class="text-xs font-bold">2. Classic Blue</p>
+                <p class="text-[10px] opacity-75">Royal Blue SaaS</p>
+              </button>
+              <button type="button" data-theme-id="nusantara" class="theme-chip spring-btn p-3 rounded-lg border ui-border text-left space-y-1">
+                <p class="text-xs font-bold">3. Nusantara Emerald</p>
+                <p class="text-[10px] opacity-75">Emerald Hijau OIKN</p>
+              </button>
+              <button type="button" data-theme-id="topnav" class="theme-chip spring-btn p-3 rounded-lg border ui-border text-left space-y-1">
+                <p class="text-xs font-bold">4. Minimal Top-Nav</p>
+                <p class="text-[10px] opacity-75">Menu Atas &amp; Indigo</p>
+              </button>
+              <button type="button" data-theme-id="dark" class="theme-chip spring-btn p-3 rounded-lg border ui-border text-left space-y-1">
+                <p class="text-xs font-bold">5. Carbon Ledger</p>
+                <p class="text-[10px] opacity-75">Obsidian • Teal Presisi</p>
+              </button>
+            </div>
+          </div>
+
+          
+<!-- 4. ATUR PAGU ANGGARAN -->
+          <div class="ui-surface p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold">Pengaturan Pagu Sub-Program (Opsional)</h2>
+                <p class="text-xs ui-muted">Secara default bernilai Rp 0. Isi pagu riil jika ingin memantau persentase serapan.</p>
+              </div>
+              <button type="button" id="btn-clear-all-data" class="spring-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100">
+                Kosongkan Semua Transaksi
+              </button>
+            </div>
+            <form id="form-pagu" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div>
+                <label for="pagu-budaya" class="block font-semibold mb-1">Kebudayaan &amp; Adat</label>
+                <div class="relative flex items-center">
+                  <span class="num text-[11px] ui-muted absolute left-3 pointer-events-none">Rp</span>
+                  <input id="pagu-budaya" type="text" inputmode="numeric" placeholder="0" class="currency-input num w-full pl-8 pr-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label for="pagu-wisata" class="block font-semibold mb-1">Pariwisata &amp; Ekowisata</label>
+                <div class="relative flex items-center">
+                  <span class="num text-[11px] ui-muted absolute left-3 pointer-events-none">Rp</span>
+                  <input id="pagu-wisata" type="text" inputmode="numeric" placeholder="0" class="currency-input num w-full pl-8 pr-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label for="pagu-ekraf" class="block font-semibold mb-1">Ekonomi Kreatif &amp; UMKM</label>
+                <div class="relative flex items-center">
+                  <span class="num text-[11px] ui-muted absolute left-3 pointer-events-none">Rp</span>
+                  <input id="pagu-ekraf" type="text" inputmode="numeric" placeholder="0" class="currency-input num w-full pl-8 pr-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label for="pagu-sekre" class="block font-semibold mb-1">Operasional Sekretariat</label>
+                <div class="relative flex items-center">
+                  <span class="num text-[11px] ui-muted absolute left-3 pointer-events-none">Rp</span>
+                  <input id="pagu-sekre" type="text" inputmode="numeric" placeholder="0" class="currency-input num w-full pl-8 pr-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+                </div>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+                <button type="submit" class="spring-btn px-4 py-2 rounded-lg font-semibold ui-accent-btn">Simpan Pagu Anggaran</button>
+              </div>
+            </form>
+          </div>
+        
+</div>
+</section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER DRAWER: CATAT UANG MASUK / KELUAR -->
+  <div id="modal-tx" class="fixed inset-0 z-50 hidden justify-end bg-slate-950/50 ">
+    <div class="drawer-in w-full max-w-lg h-full overflow-y-auto p-6 flex flex-col justify-between" style="background-color: var(--bg-surface); border-left: 1px solid var(--border-color);">
+      <div class="space-y-5">
+        <div class="flex items-center justify-between border-b ui-border pb-3.5">
+          <div>
+            <h3 id="tx-modal-title" class="text-sm font-bold">Catat Transaksi Kas Baru</h3>
+            <p class="text-xs ui-muted">Setiap entri akan dikonfirmasi sebelum disimpan ke sistem</p>
+          </div>
+          <button id="btn-close-tx-modal" type="button" class="p-1.5 rounded-lg ui-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <div id="tx-jenis-banner" class="px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 bg-rose-50 text-rose-700">
+          <i data-lucide="arrow-up-right" class="w-4 h-4 shrink-0"></i>
+          <span>Pastikan benar: Anda sedang mencatat <b>UANG KELUAR</b></span>
+        </div>
+
+        <form id="form-tx" class="space-y-4 text-xs">
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg ui-subtle">
+            <button type="button" data-jenis="keluar" class="jenis-btn py-2 rounded-md font-semibold">Uang Keluar</button>
+            <button type="button" data-jenis="masuk" class="jenis-btn py-2 rounded-md font-medium ui-muted">Uang Masuk</button>
+          </div>
+          <input type="hidden" id="tx-jenis" value="keluar" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="tx-tanggal" class="block font-semibold mb-1">Tanggal</label>
+              <input id="tx-tanggal" type="date" required class="num w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+            </div>
+            <div>
+              <label for="tx-nobukti" class="block font-semibold mb-1">No. Bukti / Referensi</label>
+              <input id="tx-nobukti" type="text" required placeholder="KWT-001/BUD/2026" class="num w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="tx-subbidang" class="block font-semibold mb-1">Sub-Bidang Budparekraf</label>
+              <select id="tx-subbidang" class="w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none">
+                <option value="Kebudayaan & Adat">Kebudayaan &amp; Adat</option>
+                <option value="Pariwisata & Ekowisata">Pariwisata &amp; Ekowisata</option>
+                <option value="Ekonomi Kreatif & UMKM">Ekonomi Kreatif &amp; UMKM</option>
+                <option value="Operasional Sekretariat">Operasional Sekretariat</option>
+              </select>
+            </div>
+            <div>
+              <label for="tx-kategori" class="block font-semibold mb-1">Kategori</label>
+              <select id="tx-kategori" class="w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="tx-metode" class="block font-semibold mb-1">Rekening / Kas</label>
+              <select id="tx-metode" class="w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none">
+                <option value="Bank/CMS">Bank / CMS</option>
+                <option value="Kas Tunai">Kas Tunai</option>
+                <option value="KKP">KKP</option>
+              </select>
+            </div>
+            <div>
+              <label for="tx-penerima" class="block font-semibold mb-1">Pihak Terkait / Rekanan</label>
+              <input id="tx-penerima" type="text" required placeholder="Nama CV / Narasumber / Unit" class="w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label for="tx-nominal" class="block font-semibold mb-1">Nominal (Rp)</label>
+            <div class="relative flex items-center">
+              <span class="num text-xs font-bold ui-muted absolute left-3.5 pointer-events-none">Rp</span>
+              <input id="tx-nominal" type="text" inputmode="numeric" required placeholder="0" class="currency-input num w-full pl-10 pr-3 py-2.5 rounded-lg text-sm font-bold ui-subtle focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label for="tx-uraian" class="block font-semibold mb-1">Keterangan / Uraian</label>
+            <input id="tx-uraian" type="text" required placeholder="Keterangan transaksi..." class="w-full px-3 py-2 rounded-lg ui-subtle focus:outline-none" />
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-3 border-t ui-border">
+            <button type="button" id="btn-cancel-tx" class="spring-btn px-3.5 py-2 rounded-lg font-medium ui-subtle">Batal</button>
+            <button type="submit" class="spring-btn px-4 py-2 rounded-lg font-semibold ui-accent-btn">Lanjut Konfirmasi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP REMINDER PILIH JENIS TRANSAKSI (UANG KELUAR / MASUK) -->
+  <div id="modal-jenis-reminder" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-slate-950/60 ">
+    <div class="modal-in w-full max-w-md ui-surface p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider ui-accent-pill px-2 py-0.5 rounded">Reminder Sebelum Input</span>
+          <h3 class="text-sm font-bold mt-2">Transaksi ini Uang Keluar atau Uang Masuk?</h3>
+          <p class="text-xs ui-muted mt-0.5">Pilih jenis kas terlebih dahulu agar tidak tertukar saat pencatatan.</p>
+        </div>
+        <button id="btn-close-jenis-reminder" type="button" class="p-1.5 rounded-lg ui-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="btn-pick-keluar" type="button" class="spring-btn p-4 rounded-xl border ui-border text-left space-y-1.5 hover:border-rose-500 transition-colors ui-subtle">
+          <div class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+            <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+          </div>
+          <p class="text-sm font-bold text-rose-600">Uang Keluar</p>
+          <p class="text-[11px] ui-muted">Belanja kegiatan, honorarium, perjalanan dinas, operasional.</p>
+        </button>
+        <button id="btn-pick-masuk" type="button" class="spring-btn p-4 rounded-xl border ui-border text-left space-y-1.5 hover:border-emerald-500 transition-colors ui-subtle">
+          <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+          </div>
+          <p class="text-sm font-bold text-emerald-600">Uang Masuk</p>
+          <p class="text-[11px] ui-muted">Pencairan UP/LS, transfer masuk, pengembalian dana.</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER DRAWER: DETAIL TRANSAKSI -->
+  <div id="modal-detail" class="fixed inset-0 z-50 hidden justify-end bg-slate-950/50 backdrop-blur-[2px]">
+    <div class="drawer-in w-full max-w-md h-full overflow-y-auto p-6 space-y-4" style="background-color: var(--bg-surface); border-left: 1px solid var(--border-color);">
+      <div class="flex items-center justify-between border-b ui-border pb-3">
+        <h3 class="text-sm font-bold">Detail Transaksi</h3>
+        <button id="btn-close-detail" type="button" class="p-1.5 rounded-lg ui-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="detail-body" class="space-y-3 text-xs"></div>
+      <div id="detail-actions" class="flex items-center justify-end gap-2 pt-3 border-t ui-border"></div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI INPUT / HAPUS DATA -->
+  <div id="modal-confirm" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="modal-in w-full max-w-sm ui-surface p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div id="confirm-icon-box" class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ui-accent-pill">
+          <i data-lucide="help-circle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-sm font-bold">Konfirmasi Tindakan</h3>
+          <p id="confirm-desc" class="text-xs ui-muted mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div id="confirm-summary" class="p-3 rounded-lg ui-subtle text-xs space-y-1 hidden"></div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t ui-border">
+        <button id="btn-confirm-cancel" type="button" class="spring-btn px-3.5 py-2 rounded-lg text-xs font-medium ui-subtle">Batal</button>
+        <button id="btn-confirm-ok" type="button" class="spring-btn px-4 py-2 rounded-lg text-xs font-semibold ui-accent-btn">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP DOA PEMBUKA (BISMILLAH SEBELUM MENGGUNAKAN WEB) -->
+  <div id="modal-prayer" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="modal-in w-full max-w-md ui-surface p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full mx-auto ui-accent-pill flex items-center justify-center">
+        <i data-lucide="heart-handshake" class="w-6 h-6"></i>
+      </div>
+      <div class="space-y-2">
+        <p class="text-xl font-bold tracking-wide" style="color: var(--accent-text);">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+        <h2 class="text-base font-bold">Bismillahirrahmanirrahim</h2>
+        <p class="text-xs ui-muted leading-relaxed">
+          Semoga Allah SWT senantiasa melimpahkan keberkahan, ketelitian, kejujuran, dan kelancaran dalam menjalankan amanah pencatatan keuangan.
+        </p>
+        <p class="text-[10px] ui-muted px-2.5 py-1.5 rounded-lg ui-subtle">
+          <b>Catatan:</b> Ini adalah sistem rekap pribadi untuk mempermudah kerja bendahara, bukan sistem resmi OIKN maupun lembaga berwenang lainnya.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button id="btn-start-bismillah" type="button" class="w-full spring-btn py-2.5 px-4 rounded-lg text-xs font-semibold ui-accent-btn">
+          Bismillah, Mulai Bekerja
+        </button>
+        <button id="btn-skip-prayer" type="button" class="w-full spring-btn py-2 px-4 rounded-lg text-xs font-medium ui-subtle ui-muted hover:opacity-80">
+          Lewati (Skip)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DISCLAIMER, T&C & PAYUNG HUKUM BENDAHARA -->
+  <div id="modal-disclaimer" class="fixed inset-0 z-[62] hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+    <div class="modal-in w-full max-w-xl max-h-[88vh] overflow-y-auto ui-surface p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b ui-border">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg ui-accent-pill flex items-center justify-center shrink-0">
+            <i data-lucide="scale" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold">Disclaimer (T&amp;C) &amp; Payung Hukum Bendahara</h3>
+            <p class="text-[11px] ui-muted">Ketentuan Penggunaan Sistem Pencatatan Pribadi</p>
+          </div>
+        </div>
+        <button id="btn-close-disclaimer" type="button" class="p-1.5 rounded-lg ui-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="p-3.5 rounded-lg ui-subtle space-y-1.5 text-xs">
+        <p class="font-bold">1. Status Sistem Pribadi (Bukan Sistem Resmi Instansi)</p>
+        <p class="ui-muted leading-relaxed">
+          Aplikasi <b>KasBudparekraf</b> ini merupakan alat bantu pencatatan dan rekapitulasi <b>pribadi</b> yang dibuat secara independen untuk mempermudah tugas administratif bendahara. Aplikasi ini <b>bukan</b> aplikasi resmi milik Otorita Ibu Kota Nusantara (OIKN), Kementerian Keuangan, maupun lembaga berwenang lainnya. Seluruh penatausahaan resmi dan pertanggungjawaban keuangan negara wajib tetap dilakukan melalui aplikasi resmi pemerintah (SAKTI / SPAN / OM-SPAN / CMS Bank).
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-lg ui-subtle space-y-2 text-xs">
+        <p class="font-bold">2. Referensi Dasar Hukum &amp; Evaluasi Kepatuhan Bendahara</p>
+        <ul class="space-y-1.5 ui-muted list-disc pl-4 leading-relaxed">
+          <li><b>UU No. 1 Tahun 2004</b> tentang Perbendaharaan Negara: Pemisahan kewenangan administratif (PA/KPA/PPK) dan kebendaharaan (<em>check and balance</em>), serta tanggung jawab fungsional dan pribadi bendahara atas kas yang dikelolanya.</li>
+          <li><b>PP No. 45 Tahun 2013 jo. PP No. 50 Tahun 2018</b>: Kedudukan BP/BPP, batas Uang Persediaan (UP), dan tanggung jawab pembuat/pengesah bukti pengeluaran.</li>
+          <li><b>PMK No. 162/PMK.05/2013 jo. PMK No. 230/PMK.05/2016</b> &amp; <b>PMK No. 210/PMK.05/2022</b>: Kewajiban penatausahaan BKU pada sistem resmi (SAKTI), larangan menyimpan kas negara atas nama pribadi, serta <b>hak bendahara menolak/mengembalikan tagihan atau SPBy</b> yang tidak memenuhi syarat.</li>
+          <li><b>UU No. 30 Tahun 2014</b> tentang Administrasi Pemerintahan: Pelindungan hukum berdasarkan Asas-Asas Umum Pemerintahan yang Baik (AUPB) dan itikad baik sepanjang tindakan sesuai prosedur.</li>
+          <li><b>UU No. 27 Tahun 2022 (UU PDP)</b> &amp; <b>PP No. 71 Tahun 2019 (PSTE)</b>: Kewajiban menjaga kerahasiaan data pribadi rekanan dan keamanan informasi elektronik.</li>
+        </ul>
+      </div>
+
+      <div class="p-3.5 rounded-lg ui-subtle space-y-1.5 text-xs">
+        <p class="font-bold">3. 5 Aturan Wajib Pengguna untuk Menutup Celah Hukum</p>
+        <ol class="space-y-1 ui-muted list-decimal pl-4 leading-relaxed">
+          <li><b>Wajib Rekonsiliasi SAKTI</b>: Cocokkan saldo aplikasi ini dengan BKU resmi SAKTI &amp; rekening koran minimal 1x sebulan.</li>
+          <li><b>Kunci Akses Cloud</b>: Wajib aktifkan Firebase Auth (1 User) + Security Rules, gunakan repo GitHub Private, dan aktifkan PIN SHA-256.</li>
+          <li><b>Hindari Data Sensitif</b>: Jangan unggah dokumen rahasia negara atau data pribadi sensitif (KTP/NPWP pribadi) ke cloud pribadi.</li>
+          <li><b>Verifikasi Fisik Dokumen Asli</b>: Hasil Scan OCR hanya alat bantu ketik—pengujian keabsahan SPBy &amp; kuitansi asli tetap mutlak.</li>
+          <li><b>Hanya Rekening Jabatan</b>: Seluruh entri Bank/CMS, Kas Tunai, dan KKP wajib merujuk rekening dinas/jabatan resmi, bukan pribadi.</li>
+        </ol>
+      </div>
+
+      <p class="text-[10px] ui-muted italic leading-relaxed">
+        *Informasi hukum di atas bersifat referensi edukatif umum dan bukan merupakan nasihat hukum formal. Gunakan tombol Backup JSON / Ekspor CSV secara berkala sebagai arsip bukti kerja pribadi Anda.
+      </p>
+
+      <div class="flex justify-end pt-2 border-t ui-border">
+        <button id="btn-ok-disclaimer" type="button" class="spring-btn px-4 py-2 rounded-lg text-xs font-semibold ui-accent-btn">Saya Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP TUTORIAL INTERAKTIF -->
+  <div id="modal-tutorial" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div id="tutorial-card" class="modal-in w-full max-w-md ui-surface overflow-hidden select-none cursor-grab active:cursor-grabbing">
+      <div class="px-5 py-3.5 border-b ui-border flex items-center justify-between" style="background-color: var(--bg-subtle);">
+        <span id="tut-step-badge" class="num text-[11px] font-bold ui-accent-pill px-2 py-0.5 rounded">LANGKAH 1 / 4</span>
+        <button id="btn-close-tutorial" type="button" class="p-1 rounded-md ui-muted hover:opacity-75"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex items-start gap-3">
+          <div id="tut-icon-wrap" class="w-10 h-10 rounded-lg ui-accent-pill flex items-center justify-center shrink-0">
+            <i data-lucide="panel-left" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="tut-title" class="text-sm font-bold">Sidebar Fleksibel &amp; Keamanan PIN</h3>
+            <p id="tut-subtitle" class="text-xs ui-muted mt-0.5">Compact Ledger • Direktorat Budparekraf OIKN</p>
+          </div>
+        </div>
+        <p id="tut-desc" class="text-xs ui-muted leading-relaxed"></p>
+        <div class="p-3 rounded-lg ui-subtle text-[11px] flex items-start gap-2">
+          <i data-lucide="lightbulb" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--accent);"></i>
+          <span id="tut-tip"></span>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <div id="tut-dots" class="flex items-center gap-1.5"></div>
+          <span class="text-[11px] ui-muted flex items-center gap-1"><i data-lucide="move-horizontal" class="w-3 h-3"></i> Geser kartu / &larr; &rarr;</span>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t ui-border">
+          <label class="inline-flex items-center gap-2 text-[11px] ui-muted cursor-pointer">
+            <input id="tut-dont-show" type="checkbox" class="rounded" />
+            <span>Jangan tampilkan lagi</span>
+          </label>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-tut-skip" type="button" class="spring-btn px-2.5 py-1.5 rounded-lg text-xs font-medium ui-muted hover:opacity-80">Lewati</button>
+            <button id="btn-tut-prev" type="button" class="spring-btn px-3 py-1.5 rounded-lg text-xs font-medium ui-subtle">Kembali</button>
+            <button id="btn-tut-next" type="button" class="spring-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold ui-accent-btn">Lanjut</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING SMOOTH SCROLL-TO-TOP -->
+  <button id="btn-scroll-top" type="button" title="Kembali ke Atas"
+    class="fixed bottom-5 left-5 z-40 spring-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-full shadow-lg text-xs font-semibold ui-surface">
+    <i data-lucide="arrow-up" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+    <span class="hidden sm:inline">Atas</span>
+  </button>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <script>
+    // ==========================================
+    // 1. STATE & STORAGE KEYS
+    // ==========================================
+    const STORAGE_KEY = 'kas_budparekraf_oikn_prod_v1';
+    const LOGS_KEY = 'kas_budparekraf_logs_v1';
+    const THEME_KEY = 'kas_budparekraf_ui_theme_v5';
+    const PREV_LIGHT_KEY = 'kas_budparekraf_prev_light_v1';
+    const SIDEBAR_KEY = 'kas_budparekraf_sidebar_hidden_v1';
+    const FB_CONFIG_KEY = 'kas_budparekraf_fb_cfg_v1';
+    const GH_CONFIG_KEY = 'kas_budparekraf_gh_cfg_v1';
+    const PAGU_KEY = 'kas_budparekraf_pagu_v1';
+    const PIN_HASH_KEY = 'kas_budparekraf_pin_hash_v1';
+    const PIN_SALT_KEY = 'kas_budparekraf_pin_salt_v1';
+    const IDLE_MIN_KEY = 'kas_budparekraf_idle_min_v1';
+    const TUTORIAL_PREF_KEY = 'kas_budparekraf_tut_hide_v5';
+
+    let state = {
+      transactions: [],
+      logs: [],
+      pagu: {
+        'Kebudayaan & Adat': 0,
+        'Pariwisata & Ekowisata': 0,
+        'Ekonomi Kreatif & UMKM': 0,
+        'Operasional Sekretariat': 0
+      },
+      role: 'Bendahara',
+      activeTab: 'overview',
+      uiTheme: 'compact',
+      sidebarHidden: false,
+      filters: { search: '', type: 'all', sub: 'all', book: 'ALL', month: '' },
+      logFilter: 'ALL',
+      firebaseConnected: false,
+      pinHash: null,
+      idleMinutes: 0,
+      hideTutorial: false
+    };
+
+    let fbDb = null;
+    let fbTxRef = null;
+    let fbPaguRef = null;
+    let fbLogRef = null;
+    let cashflowChart = null;
+    let subprogramChart = null;
+    let tutorialStep = 0;
+    let idleTimer = null;
+    let pendingConfirmCallback = null;
+    let prayerShown = false;
+    let editingTxId = null;
+    let pendingCloudSync = false;
+    let ghAutoTimer = null;
+
+    function refreshIcons(root) {
+      if (typeof lucide === 'undefined') return;
+      try {
+        if (root) lucide.createIcons({ root });
+        else lucide.createIcons();
+      } catch (e) { lucide.createIcons(); }
+    }
+    function formatRupiah(num) { return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID'); }
+    function parseNominal(val) {
+      const digits = String(val || '').replace(/\D/g, '');
+      return digits ? Number(digits) : 0;
+    }
+    function formatNominalDisplay(num, allowZero = false) {
+      const n = Math.round(Number(num) || 0);
+      if (n <= 0) return allowZero ? '0' : '';
+      return n.toLocaleString('id-ID');
+    }
+    function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    // ==========================================
+    // 2. SECURITY (SHA-256 PIN HASH & IDLE LOCK)
+    // ==========================================
+    function sha256Fallback(ascii) {
+      function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
+      const mathPow = Math.pow, maxWord = mathPow(2, 32);
+      let result = '', words = [], asciiBitLength = ascii.length * 8;
+      const hash = [], k = [];
+      let primeCounter = 0, isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      ascii += '\x80';
+      while (ascii.length % 64 - 56) ascii += '\x00';
+      for (let i = 0; i < ascii.length; i++) {
+        const j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words.length] = ((asciiBitLength / maxWord) | 0);
+      words[words.length] = asciiBitLength;
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16), oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
+            (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash.unshift((temp1 + temp2) | 0); hash[4] = (hash[4] + temp1) | 0; hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? 0 : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    function generateRandomSalt() {
+      const arr = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+      } else {
+        for (let i = 0; i < 16; i++) arr[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function hashPin(pin, customSalt) {
+      const salt = customSalt || localStorage.getItem(PIN_SALT_KEY) || 'OIKN-BUD-SALT-';
+      const text = salt + ':' + pin;
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder().encode(text);
+        const buf = await crypto.subtle.digest('SHA-256', enc);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return sha256Fallback(unescape(encodeURIComponent(text)));
+    }
+
+    function updatePinBadge() {
+      const badge = document.getElementById('pin-status-badge');
+      if (state.pinHash) {
+        badge.className = 'text-[10px] px-2 py-0.5 rounded font-semibold bg-emerald-100 text-emerald-700';
+        badge.textContent = 'PIN Aktif (SHA-256)';
+      } else {
+        badge.className = 'text-[10px] px-2 py-0.5 rounded font-semibold bg-slate-100 text-slate-600';
+        badge.textContent = 'PIN Belum Aktif';
+      }
+    }
+
+    function lockDashboard() {
+      if (!state.pinHash) {
+        showToast('Aktifkan PIN terlebih dahulu di menu Keamanan & Sync', 'info');
+        return;
+      }
+      document.getElementById('unlock-pin-input').value = '';
+      document.getElementById('unlock-error').classList.add('hidden');
+      const lockEl = document.getElementById('lock-screen');
+      lockEl.classList.remove('hidden');
+      lockEl.classList.add('flex');
+    }
+
+    let lastActivityTs = 0;
+    function resetIdleTimer(force = false) {
+      const now = Date.now();
+      if (!force && now - lastActivityTs < 2000) return;
+      lastActivityTs = now;
+      if (idleTimer) clearTimeout(idleTimer);
+      if (state.pinHash && state.idleMinutes > 0) {
+        idleTimer = setTimeout(lockDashboard, state.idleMinutes * 60 * 1000);
+      }
+    }
+
+    ['mousemove', 'keydown', 'pointerdown'].forEach(ev => window.addEventListener(ev, resetIdleTimer, { passive: true }));
+
+    let pinFailCount = 0;
+    let pinLockUntil = 0;
+
+    document.getElementById('form-unlock').addEventListener('submit', async e => {
+      e.preventDefault();
+      const errEl = document.getElementById('unlock-error');
+      const now = Date.now();
+      if (now < pinLockUntil) {
+        const waitSec = Math.ceil((pinLockUntil - now) / 1000);
+        errEl.textContent = `Terlalu banyak percobaan gagal. Coba lagi dalam ${waitSec} detik.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const val = document.getElementById('unlock-pin-input').value;
+      const hashed = await hashPin(val);
+      if (hashed === state.pinHash) {
+        pinFailCount = 0;
+        pinLockUntil = 0;
+        const lockEl = document.getElementById('lock-screen');
+        lockEl.classList.add('hidden');
+        lockEl.classList.remove('flex');
+        resetIdleTimer();
+        showToast('Akses dibuka');
+        if (!prayerShown) {
+          prayerShown = true;
+          setTimeout(() => {
+            const pm = document.getElementById('modal-prayer');
+            pm.classList.remove('hidden'); pm.classList.add('flex');
+            lucide.createIcons();
+          }, 200);
+        }
+      } else {
+        pinFailCount++;
+        if (pinFailCount >= 5) {
+          pinLockUntil = Date.now() + 30000;
+          pinFailCount = 0;
+          errEl.textContent = 'Terlalu banyak percobaan gagal (5x). Terkunci 30 detik.';
+        } else {
+          errEl.textContent = `PIN tidak sesuai (${pinFailCount}/5 percobaan).`;
+        }
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('form-set-pin').addEventListener('submit', async e => {
+      e.preventDefault();
+      const pinVal = document.getElementById('sec-new-pin').value.trim();
+      const idleVal = Number(document.getElementById('sec-idle-lock').value) || 0;
+      if (pinVal.length >= 4) {
+        const newSalt = generateRandomSalt();
+        try { localStorage.setItem(PIN_SALT_KEY, newSalt); } catch (err) {}
+        state.pinHash = await hashPin(pinVal, newSalt);
+        try { localStorage.setItem(PIN_HASH_KEY, state.pinHash); } catch (err) {}
+        recordLog('SISTEM', 'Mengaktifkan / memperbarui PIN Keamanan (SHA-256 + Random Salt)');
+      }
+      state.idleMinutes = idleVal;
+      try { localStorage.setItem(IDLE_MIN_KEY, String(idleVal)); } catch (err) {}
+      document.getElementById('sec-new-pin').value = '';
+      updatePinBadge();
+      resetIdleTimer();
+      showToast('Pengaturan keamanan disimpan');
+    });
+
+    document.getElementById('btn-disable-pin').addEventListener('click', () => {
+      openConfirmDialog({
+        title: 'Matikan Proteksi PIN?',
+        desc: 'Dashboard tidak akan meminta PIN saat dibuka atau saat diam.',
+        danger: true,
+        onConfirm: () => {
+          state.pinHash = null;
+          try { localStorage.removeItem(PIN_HASH_KEY); } catch (e) {}
+          updatePinBadge();
+          recordLog('SISTEM', 'Menonaktifkan PIN Keamanan');
+          showToast('PIN Keamanan dimatikan', 'info');
+        }
+      });
+    });
+
+    document.getElementById('btn-wipe-creds').addEventListener('click', () => {
+      openConfirmDialog({
+        title: 'Bersihkan Kredensial Sesi?',
+        desc: 'Kunci API Firebase dan Token GitHub akan dihapus dari browser perangkat ini.',
+        danger: true,
+        onConfirm: () => {
+          if (fbTxRef) fbTxRef.off();
+          if (fbPaguRef) fbPaguRef.off();
+          if (fbLogRef) fbLogRef.off();
+          updateSyncIndicators(false);
+          try {
+            localStorage.removeItem(FB_CONFIG_KEY);
+            localStorage.removeItem(GH_CONFIG_KEY);
+            localStorage.removeItem(GEMINI_SCAN_KEY);
+            const gemKey = localStorage.getItem(GEMINI_SCAN_KEY);
+        if (gemKey) document.getElementById('scan-gemini-key').value = gemKey;
+      } catch (e) {}
+          try { if (typeof firebase !== 'undefined' && firebase.apps.length > 0 && firebase.auth) firebase.auth().signOut(); } catch (e) {}
+          ['fb-apikey', 'fb-dburl', 'fb-projectid', 'fb-auth-email', 'fb-auth-pass', 'gh-repo', 'gh-token', 'scan-gemini-key'].forEach(id => {
+            document.getElementById(id).value = '';
+          });
+          recordLog('SISTEM', 'Membersihkan kredensial Firebase & GitHub dari perangkat');
+          showToast('Kredensial perangkat dibersihkan', 'info');
+        }
+      });
+    });
+
+    document.getElementById('btn-lock-now').addEventListener('click', lockDashboard);
+    document.getElementById('btn-mobile-lock').addEventListener('click', lockDashboard);
+
+    // ==========================================
+    // 3. CONFIRMATION DIALOG (INPUT / HAPUS)
+    // ==========================================
+    function openConfirmDialog({ title, desc, summaryHtml = '', danger = false, confirmText = 'Ya, Lanjutkan', onConfirm }) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      const sumEl = document.getElementById('confirm-summary');
+      if (summaryHtml) {
+        sumEl.innerHTML = summaryHtml;
+        sumEl.classList.remove('hidden');
+      } else {
+        sumEl.classList.add('hidden');
+      }
+      const okBtn = document.getElementById('btn-confirm-ok');
+      okBtn.textContent = confirmText;
+      okBtn.className = danger
+        ? 'spring-btn px-4 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white'
+        : 'spring-btn px-4 py-2 rounded-lg text-xs font-semibold ui-accent-btn';
+
+      pendingConfirmCallback = onConfirm;
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeConfirmDialog() {
+      pendingConfirmCallback = null;
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmDialog);
+    document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+      const cb = pendingConfirmCallback;
+      closeConfirmDialog();
+      if (typeof cb === 'function') cb();
+    });
+
+    // ==========================================
+    // 4. AUDIT LOG PERUBAHAN DATA BENDAHARA
+    // ==========================================
+    function recordLog(category, detail) {
+      const now = new Date();
+      const timestamp = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) +
+        ' • ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const entry = {
+        id: 'LOG-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        timestamp,
+        actor: state.role,
+        category,
+        detail
+      };
+      state.logs.unshift(entry);
+      if (state.logs.length > 100) state.logs.pop();
+      try { localStorage.setItem(LOGS_KEY, JSON.stringify(state.logs)); } catch (e) {}
+      if (state.firebaseConnected && fbLogRef) {
+        try { fbLogRef.child(entry.id).set(entry); } catch (e) {}
+      }
+      renderLogs();
+    }
+
+    function renderLogs() {
+      document.getElementById('badge-logs-count').textContent = state.logs.length;
+      const container = document.getElementById('audit-log-list');
+      const filtered = state.logFilter === 'ALL'
+        ? state.logs
+        : state.logs.filter(l => l.category === state.logFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="py-8 text-center ui-muted">Belum ada catatan perubahan data.</div>`;
+        return;
+      }
+
+      const catBadge = {
+        TAMBAH: 'bg-emerald-50 text-emerald-700',
+        UBAH: 'bg-indigo-50 text-indigo-700',
+        VERIFIKASI: 'bg-blue-50 text-blue-700',
+        HAPUS: 'bg-rose-50 text-rose-700',
+        SISTEM: 'bg-amber-50 text-amber-700'
+      };
+
+      container.innerHTML = filtered.map(l => `
+        <div class="p-3 rounded-lg ui-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${catBadge[l.category] || 'bg-slate-100 text-slate-700'}">${escapeHtml(l.category)}</span>
+              <span class="num font-bold text-[11px]">[${escapeHtml(l.actor)}]</span>
+              <span class="text-xs">${escapeHtml(l.detail)}</span>
+            </div>
+          </div>
+          <span class="num text-[10px] ui-muted shrink-0">${escapeHtml(l.timestamp)}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('filter-log-action').addEventListener('change', e => {
+      state.logFilter = e.target.value;
+      renderLogs();
+    });
+
+    // ==========================================
+    // 5. LOCAL STORAGE & TOAST
+    // ==========================================
+    function saveStateLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ transactions: state.transactions, role: state.role })); } catch (e) {}
+    }
+
+    function loadStateLocal() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme) state.uiTheme = savedTheme;
+        state.sidebarHidden = localStorage.getItem(SIDEBAR_KEY) === '1';
+        state.pinHash = localStorage.getItem(PIN_HASH_KEY) || null;
+        state.idleMinutes = Number(localStorage.getItem(IDLE_MIN_KEY) || 0);
+        state.hideTutorial = localStorage.getItem(TUTORIAL_PREF_KEY) === '1';
+        const savedPagu = localStorage.getItem(PAGU_KEY);
+        if (savedPagu) state.pagu = { ...state.pagu, ...JSON.parse(savedPagu) };
+        const rawLogs = localStorage.getItem(LOGS_KEY);
+        if (rawLogs) state.logs = JSON.parse(rawLogs);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.transactions)) state.transactions = parsed.transactions;
+          state.role = 'Bendahara';
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('storage', e => {
+      if (e.key === STORAGE_KEY || e.key === PAGU_KEY || e.key === LOGS_KEY) {
+        loadStateLocal();
+        syncPaguInputs();
+        renderAll();
+        renderLogs();
+      }
+    });
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600 text-white' : type === 'info' ? 'bg-slate-900 text-white' : 'bg-emerald-600 text-white';
+      el.className = `pointer-events-auto modal-in flex items-center gap-2 px-3.5 py-2.5 rounded-lg shadow-lg text-xs font-semibold ${bg}`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'circle-alert' : 'check'}" class="w-3.5 h-3.5 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      refreshIcons(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; setTimeout(() => el.remove(), 220); }, 2600);
+    }
+
+    function animateValue(el, target) {
+      if (el._rafId) cancelAnimationFrame(el._rafId);
+      const start = Number(el.dataset.val || 0);
+      const startTime = performance.now();
+      el.dataset.val = target;
+      function frame(now) {
+        const p = Math.min((now - startTime) / 380, 1);
+        el.textContent = formatRupiah(Math.round(start + (target - start) * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) el._rafId = requestAnimationFrame(frame);
+        else el._rafId = null;
+      }
+      el._rafId = requestAnimationFrame(frame);
+    }
+
+    // ==========================================
+    // 6. SIDEBAR HIDE / UNHIDE & THEME
+    // ==========================================
+    function applySidebarState() {
+      const isDesktop = window.innerWidth >= 1024;
+      if (isDesktop) {
+        document.body.classList.toggle('sidebar-hidden', state.sidebarHidden);
+        document.body.classList.remove('sidebar-mobile-open');
+        document.getElementById('mobile-sidebar-backdrop').classList.add('hidden');
+      } else {
+        document.body.classList.remove('sidebar-hidden');
+      }
+      try { localStorage.setItem(SIDEBAR_KEY, state.sidebarHidden ? '1' : '0'); } catch (e) {}
+    }
+
+    function toggleSidebar() {
+      if (window.innerWidth >= 1024) {
+        state.sidebarHidden = !state.sidebarHidden;
+        applySidebarState();
+      } else {
+        const open = document.body.classList.toggle('sidebar-mobile-open');
+        document.getElementById('mobile-sidebar-backdrop').classList.toggle('hidden', !open);
+      }
+    }
+
+    document.getElementById('btn-toggle-sidebar').addEventListener('click', toggleSidebar);
+    document.getElementById('sidebar-peek-handle').addEventListener('click', toggleSidebar);
+    document.getElementById('btn-close-mobile-sidebar').addEventListener('click', () => {
+      document.body.classList.remove('sidebar-mobile-open');
+      document.getElementById('mobile-sidebar-backdrop').classList.add('hidden');
+    });
+    document.getElementById('mobile-sidebar-backdrop').addEventListener('click', () => {
+      document.body.classList.remove('sidebar-mobile-open');
+      document.getElementById('mobile-sidebar-backdrop').classList.add('hidden');
+    });
+    window.addEventListener('resize', applySidebarState);
+
+    function applyUiTheme(themeId, announce = false) {
+      state.uiTheme = themeId;
+      document.body.setAttribute('data-ui-theme', themeId);
+      if (themeId === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        try { localStorage.setItem(PREV_LIGHT_KEY, themeId); } catch (e) {}
+      }
+      const darkIcon = document.getElementById('dark-toggle-icon');
+      if (darkIcon) {
+        darkIcon.setAttribute('data-lucide', themeId === 'dark' ? 'sun' : 'moon');
+        refreshIcons(document.getElementById('btn-toggle-dark'));
+      }
+
+      document.querySelectorAll('.theme-chip').forEach(btn => {
+        const active = btn.dataset.themeId === themeId;
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-color)';
+        btn.style.backgroundColor = active ? 'var(--accent-soft)' : 'var(--bg-surface)';
+        btn.style.color = active ? 'var(--accent-text)' : 'var(--text-main)';
+      });
+
+      try { localStorage.setItem(THEME_KEY, themeId); } catch (e) {}
+      renderCharts(computeMetrics());
+      if (announce) showToast(`Tema diubah ke ${themeId.toUpperCase()}`, 'info');
+    }
+
+    function toggleDarkMode() {
+      if (state.uiTheme === 'dark') {
+        let prev = 'compact';
+        try { prev = localStorage.getItem(PREV_LIGHT_KEY) || 'compact'; } catch (e) {}
+        if (prev === 'dark') prev = 'compact';
+        applyUiTheme(prev, true);
+      } else {
+        applyUiTheme('dark', true);
+      }
+    }
+
+    document.getElementById('btn-toggle-dark').addEventListener('click', toggleDarkMode);
+
+    document.querySelectorAll('.theme-chip').forEach(btn => {
+      btn.addEventListener('click', () => applyUiTheme(btn.dataset.themeId, true));
+    });
+
+    // ==========================================
+    // 7. FIREBASE REALTIME & GITHUB
+    // ==========================================
+    function updateSyncIndicators(connected, customText = '') {
+      state.firebaseConnected = connected;
+      const sideBadge = document.getElementById('sidebar-sync-badge');
+      const headerPill = document.getElementById('header-sync-pill');
+      const fbBadge = document.getElementById('fb-status-badge');
+      const ghHasAuto = Boolean(document.getElementById('gh-repo')?.value.trim() && document.getElementById('gh-token')?.value.trim() && document.getElementById('gh-autosave')?.checked);
+
+      if (connected) {
+        sideBadge.className = 'inline-flex items-center gap-1 font-semibold text-emerald-400';
+        sideBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Firebase Live';
+        headerPill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 shrink-0';
+        headerPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> ${customText || 'Auto-Save Firebase'}`;
+        fbBadge.className = 'text-[10px] px-2 py-0.5 rounded font-semibold bg-emerald-100 text-emerald-700 shrink-0';
+        fbBadge.textContent = 'Terhubung Live';
+      } else if (ghHasAuto) {
+        sideBadge.className = 'inline-flex items-center gap-1 font-semibold text-sky-300';
+        sideBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sky-300 animate-pulse"></span> GitHub Auto';
+        headerPill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 shrink-0';
+        headerPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span> ${customText || 'Auto-Save GitHub'}`;
+        fbBadge.className = 'text-[10px] px-2 py-0.5 rounded font-semibold bg-slate-100 text-slate-600 shrink-0';
+        fbBadge.textContent = 'Belum Terhubung';
+      } else {
+        sideBadge.className = 'inline-flex items-center gap-1 font-semibold text-amber-300';
+        sideBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> Lokal';
+        headerPill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 shrink-0';
+        headerPill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Lokal (Belum Cloud)';
+        fbBadge.className = 'text-[10px] px-2 py-0.5 rounded font-semibold bg-slate-100 text-slate-600 shrink-0';
+        fbBadge.textContent = 'Belum Terhubung';
+      }
+    }
+
+    function scheduleAutoSync() {
+      saveStateLocal();
+      pendingCloudSync = true;
+      if (state.firebaseConnected && fbTxRef) {
+        try {
+          if (fbPaguRef) fbPaguRef.set(state.pagu);
+          pendingCloudSync = false;
+        } catch (e) {}
+      }
+      const cfg = getGhConfig(false);
+      if (cfg.repo && cfg.token && cfg.autosave) {
+        updateSyncIndicators(state.firebaseConnected, 'Menyimpan ke Cloud...');
+        if (ghAutoTimer) clearTimeout(ghAutoTimer);
+        ghAutoTimer = setTimeout(() => { pushToGitHub(true); }, 2500);
+      }
+    }
+
+    function pushTxToFirebase(tx) {
+      if (state.firebaseConnected && fbTxRef) {
+        try { fbTxRef.child(tx.id).set(tx); } catch (e) {}
+      }
+      scheduleAutoSync();
+    }
+
+    function removeTxFromFirebase(txId) {
+      if (state.firebaseConnected && fbTxRef) {
+        try { fbTxRef.child(txId).remove(); } catch (e) {}
+      }
+      scheduleAutoSync();
+    }
+
+    function syncPaguInputs() {
+      document.getElementById('pagu-budaya').value = formatNominalDisplay(state.pagu['Kebudayaan & Adat'], true);
+      document.getElementById('pagu-wisata').value = formatNominalDisplay(state.pagu['Pariwisata & Ekowisata'], true);
+      document.getElementById('pagu-ekraf').value = formatNominalDisplay(state.pagu['Ekonomi Kreatif & UMKM'], true);
+      document.getElementById('pagu-sekre').value = formatNominalDisplay(state.pagu['Operasional Sekretariat'], true);
+    }
+
+    async function connectFirebase(cfg, isAuto = false) {
+      if (typeof firebase === 'undefined') {
+        if (!isAuto) showToast('SDK Firebase belum termuat (periksa koneksi internet)', 'error');
+        return;
+      }
+      if (!cfg.apiKey || !cfg.databaseURL) {
+        if (!isAuto) showToast('Isi API Key dan Database URL Firebase terlebih dahulu', 'error');
+        return;
+      }
+      try {
+        if (fbTxRef) fbTxRef.off();
+        if (fbPaguRef) fbPaguRef.off();
+        if (fbLogRef) fbLogRef.off();
+        if (firebase.apps.length > 0) {
+          await Promise.all(firebase.apps.map(app => app.delete()));
+        }
+        const appCfg = { apiKey: cfg.apiKey, databaseURL: cfg.databaseURL };
+        if (cfg.projectId) appCfg.projectId = cfg.projectId;
+        firebase.initializeApp(appCfg);
+
+        if (typeof firebase.auth === 'function' && cfg.email) {
+          if (cfg.pass) {
+            await firebase.auth().signInWithEmailAndPassword(cfg.email, cfg.pass);
+            document.getElementById('fb-auth-pass').value = '';
+          } else if (isAuto) {
+            await new Promise(resolve => {
+              const unsub = firebase.auth().onAuthStateChanged(() => { unsub(); resolve(); });
+              setTimeout(resolve, 1500);
+            });
+            if (!firebase.auth().currentUser) {
+              showToast('Sesi Firebase Auth berakhir, masukkan password di Keamanan & Sync', 'info');
+            }
+          }
+        }
+        fbDb = firebase.database();
+        fbTxRef = fbDb.ref('budparekraf_oikn/transactions');
+        fbPaguRef = fbDb.ref('budparekraf_oikn/pagu');
+        fbLogRef = fbDb.ref('budparekraf_oikn/logs');
+
+        fbTxRef.on('value', snapshot => {
+          const val = snapshot.val();
+          if (val === null && state.transactions.length > 0 && !isAuto) {
+            const map = {};
+            state.transactions.forEach(t => { map[t.id] = t; });
+            fbTxRef.set(map);
+          } else {
+            state.transactions = val ? Object.values(val) : [];
+            saveStateLocal();
+            renderAll();
+          }
+        }, err => {
+          updateSyncIndicators(false);
+          showToast('Firebase error: ' + err.message, 'error');
+        });
+
+        fbPaguRef.on('value', snapshot => {
+          const val = snapshot.val();
+          if (val && typeof val === 'object') {
+            state.pagu = { ...state.pagu, ...val };
+            try { localStorage.setItem(PAGU_KEY, JSON.stringify(state.pagu)); } catch (e) {}
+            syncPaguInputs();
+            renderAll();
+          }
+        });
+
+        fbLogRef.limitToLast(100).on('value', snapshot => {
+          const val = snapshot.val();
+          if (val && typeof val === 'object') {
+            state.logs = Object.values(val).reverse();
+            try { localStorage.setItem(LOGS_KEY, JSON.stringify(state.logs)); } catch (e) {}
+            renderLogs();
+          }
+        });
+
+        fbDb.ref('.info/connected').on('value', snap => {
+          const isOnline = Boolean(snap.val());
+          updateSyncIndicators(isOnline);
+          if (isOnline && pendingCloudSync && fbTxRef) {
+            const map = {};
+            state.transactions.forEach(t => { map[t.id] = t; });
+            fbTxRef.set(map);
+            if (fbPaguRef) fbPaguRef.set(state.pagu);
+            pendingCloudSync = false;
+          }
+        });
+        updateSyncIndicators(true);
+        try {
+          localStorage.setItem(FB_CONFIG_KEY, JSON.stringify({
+            apiKey: cfg.apiKey,
+            databaseURL: cfg.databaseURL,
+            projectId: cfg.projectId || '',
+            email: cfg.email || ''
+          }));
+        } catch (e) {}
+        if (!isAuto) {
+          recordLog('SISTEM', 'Menghubungkan sinkronisasi Real-Time Firebase');
+          showToast('Terhubung Real-Time ke Firebase!');
+        }
+      } catch (err) {
+        updateSyncIndicators(false);
+        if (!isAuto) showToast('Gagal terhubung ke Firebase: ' + err.message, 'error');
+      }
+    }
+
+    document.getElementById('form-firebase').addEventListener('submit', e => {
+      e.preventDefault();
+      connectFirebase({
+        apiKey: document.getElementById('fb-apikey').value.trim(),
+        databaseURL: document.getElementById('fb-dburl').value.trim(),
+        projectId: document.getElementById('fb-projectid').value.trim(),
+        email: document.getElementById('fb-auth-email').value.trim(),
+        pass: document.getElementById('fb-auth-pass').value
+      }, false);
+    });
+
+    document.getElementById('btn-fb-disconnect').addEventListener('click', () => {
+      if (fbTxRef) fbTxRef.off();
+      if (fbPaguRef) fbPaguRef.off();
+      if (fbLogRef) fbLogRef.off();
+      try { if (typeof firebase !== 'undefined' && firebase.apps.length > 0 && firebase.auth) firebase.auth().signOut(); } catch (e) {}
+      fbDb = null; fbTxRef = null; fbPaguRef = null; fbLogRef = null;
+      updateSyncIndicators(false);
+      try { localStorage.removeItem(FB_CONFIG_KEY); } catch (e) {}
+      showToast('Koneksi Firebase diputuskan', 'info');
+    });
+
+    function getGhConfig(save = true) {
+      const cfg = {
+        repo: document.getElementById('gh-repo').value.trim(),
+        branch: document.getElementById('gh-branch').value.trim() || 'main',
+        path: document.getElementById('gh-path').value.trim() || 'data/kas_budparekraf.json',
+        token: document.getElementById('gh-token').value.trim(),
+        autosave: document.getElementById('gh-autosave').checked
+      };
+      if (save) {
+        try { localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg)); } catch (e) {}
+      }
+      return cfg;
+    }
+
+    async function pushToGitHub(isAuto = false) {
+      const cfg = getGhConfig(true);
+      if (!cfg.repo || !cfg.token) {
+        if (!isAuto) showToast('Lengkapi Repository dan Token GitHub', 'error');
+        return;
+      }
+      const apiUrl = `https://api.github.com/repos/${cfg.repo}/contents/${cfg.path}`;
+      try {
+        let sha = undefined;
+        const getRes = await fetch(`${apiUrl}?ref=${cfg.branch}`, { headers: { Authorization: `Bearer ${cfg.token}` } });
+        if (getRes.ok) { const existing = await getRes.json(); sha = existing.sha; }
+        const content = btoa(unescape(encodeURIComponent(JSON.stringify({ updatedAt: new Date().toISOString(), transactions: state.transactions, pagu: state.pagu }, null, 2))));
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: `${isAuto ? 'Auto-save' : 'Sync'} data kas Budparekraf OIKN (${new Date().toLocaleString('id-ID')})`, content, branch: cfg.branch, sha })
+        });
+        if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+        updateSyncIndicators(state.firebaseConnected, 'Tersinkron Otomatis');
+        if (!isAuto) {
+          recordLog('SISTEM', `Push snapshot data ke GitHub (${cfg.repo})`);
+          showToast('Snapshot berhasil di-push ke GitHub!');
+        }
+      } catch (err) {
+        updateSyncIndicators(state.firebaseConnected);
+        if (!isAuto) showToast('Gagal push ke GitHub: ' + err.message, 'error');
+      }
+    }
+
+    async function pullFromGitHub(isAuto = false) {
+      const cfg = getGhConfig(true);
+      if (!cfg.repo) {
+        if (!isAuto) showToast('Isi nama Repository GitHub terlebih dahulu', 'error');
+        return;
+      }
+      const apiUrl = `https://api.github.com/repos/${cfg.repo}/contents/${cfg.path}?ref=${cfg.branch}`;
+      try {
+        const headers = cfg.token ? { Authorization: `Bearer ${cfg.token}` } : {};
+        const res = await fetch(apiUrl, { headers });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const file = await res.json();
+        const decoded = JSON.parse(decodeURIComponent(escape(atob((file.content || '').replace(/\s/g, '')))));
+        if (Array.isArray(decoded.transactions)) {
+          state.transactions = decoded.transactions;
+          if (decoded.pagu) {
+            state.pagu = { ...state.pagu, ...decoded.pagu };
+            try { localStorage.setItem(PAGU_KEY, JSON.stringify(state.pagu)); } catch (e) {}
+            syncPaguInputs();
+          }
+          saveStateLocal();
+          if (state.firebaseConnected && fbTxRef) {
+            const map = {};
+            state.transactions.forEach(t => { map[t.id] = t; });
+            fbTxRef.set(map);
+            if (fbPaguRef) fbPaguRef.set(state.pagu);
+          }
+          renderAll();
+          if (!isAuto) {
+            recordLog('SISTEM', `Pull snapshot data dari GitHub (${cfg.repo})`);
+            showToast('Data berhasil di-pull dari GitHub!');
+          }
+        }
+      } catch (err) { if (!isAuto) showToast('Gagal pull dari GitHub: ' + err.message, 'error'); }
+    }
+
+    document.getElementById('btn-gh-push').addEventListener('click', () => pushToGitHub(false));
+    document.getElementById('btn-gh-pull').addEventListener('click', () => pullFromGitHub(false));
+    document.getElementById('gh-autosave').addEventListener('change', () => { getGhConfig(true); updateSyncIndicators(state.firebaseConnected); });
+
+    // ==========================================
+    // 8. COMPUTE & RENDER
+    // ==========================================
+    function computeMetrics() {
+      let totalIn = 0, totalOut = 0, inCount = 0, outCount = 0;
+      let bankBal = 0, cashBal = 0, kkpBal = 0, pendingCount = 0;
+      const subRealization = {
+        'Kebudayaan & Adat': 0, 'Pariwisata & Ekowisata': 0,
+        'Ekonomi Kreatif & UMKM': 0, 'Operasional Sekretariat': 0
+      };
+
+      state.transactions.forEach(tx => {
+        if (tx.jenis === 'masuk') {
+          totalIn += tx.nominal; inCount++;
+          if (tx.metode === 'Kas Tunai') cashBal += tx.nominal; else bankBal += tx.nominal;
+        } else {
+          totalOut += tx.nominal; outCount++;
+          if (tx.metode === 'Kas Tunai') cashBal -= tx.nominal;
+          else if (tx.metode === 'KKP') kkpBal -= tx.nominal;
+          else bankBal -= tx.nominal;
+          if (subRealization[tx.subBidang] !== undefined) subRealization[tx.subBidang] += tx.nominal;
+        }
+        if (tx.status !== 'Terverifikasi') pendingCount++;
+      });
+
+      const totalBalance = bankBal + cashBal + kkpBal;
+      const totalPagu = Object.values(state.pagu).reduce((a, b) => a + (Number(b) || 0), 0);
+      const sisaPagu = Math.max(0, totalPagu - totalOut);
+      const paguPct = totalPagu > 0 ? ((totalOut / totalPagu) * 100).toFixed(1) : '0.0';
+
+      return { totalIn, totalOut, inCount, outCount, totalBalance, bankBal, cashBal, kkpBal, pendingCount, subRealization, totalPagu, sisaPagu, paguPct };
+    }
+
+    function renderAll() {
+      const m = computeMetrics();
+      animateValue(document.getElementById('kpi-balance'), m.totalBalance);
+      animateValue(document.getElementById('kpi-inflow'), m.totalIn);
+      animateValue(document.getElementById('kpi-outflow'), m.totalOut);
+      animateValue(document.getElementById('kpi-sisa-pagu'), m.sisaPagu);
+
+      document.getElementById('kpi-bank-split').textContent = 'Bank: ' + formatRupiah(m.bankBal);
+      document.getElementById('kpi-cash-split').textContent = 'Tunai: ' + formatRupiah(m.cashBal);
+      document.getElementById('kpi-inflow-count').textContent = `${m.inCount} transaksi masuk`;
+      document.getElementById('kpi-outflow-count').textContent = `${m.outCount} transaksi keluar`;
+      document.getElementById('kpi-pagu-pct').textContent = m.paguPct + '%';
+      document.getElementById('badge-pending-spj').textContent = m.pendingCount;
+
+      renderPaguList(m.subRealization);
+      renderRecentList();
+      renderCharts(m);
+      renderTransactions();
+      renderRekap(m);
+      renderLogs();
+      refreshIcons(document.getElementById('tx-list'));
+    }
+
+    function renderPaguList(subRealization) {
+      document.getElementById('pagu-list').innerHTML = Object.entries(state.pagu).map(([name, pagu]) => {
+        const used = subRealization[name] || 0;
+        const pct = pagu > 0 ? Math.min((used / pagu) * 100, 100).toFixed(1) : '0.0';
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium">${escapeHtml(name)}</span>
+              <span class="num ui-muted"><b>${formatRupiah(used)}</b> / ${formatRupiah(pagu)} (${pct}%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-subtle);">
+              <div class="h-full rounded-full transition-all duration-500" style="width: ${pagu > 0 ? Math.max(Number(pct), 1) : 0}%; background-color: var(--accent);"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRecentList() {
+      const container = document.getElementById('recent-list');
+      if (state.transactions.length === 0) {
+        container.innerHTML = `<div class="py-8 text-center text-xs ui-muted">Belum ada transaksi. Klik <b>Catat Uang Masuk / Keluar</b> untuk memulai.</div>`;
+        return;
+      }
+      const items = [...state.transactions].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 4);
+      container.innerHTML = items.map(tx => {
+        const isIn = tx.jenis === 'masuk';
+        return `
+          <div class="py-2.5 flex items-center justify-between gap-3 cursor-pointer hover:opacity-80" data-recent-id="${escapeHtml(tx.id)}">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold truncate">${escapeHtml(tx.uraian)}</p>
+              <p class="text-[11px] ui-muted">${escapeHtml(tx.tanggal)} • ${escapeHtml(tx.subBidang)}</p>
+            </div>
+            <span class="num text-xs font-bold shrink-0 ${isIn ? 'text-emerald-600' : 'text-rose-600'}">
+              ${isIn ? '+' : '-'}${formatRupiah(tx.nominal)}
+            </span>
+          </div>
+        `;
+      }).join('');
+      document.querySelectorAll('[data-recent-id]').forEach(el => el.addEventListener('click', () => openDetailModal(el.dataset.recentId)));
+    }
+
+    function renderCharts(m) {
+      const isDark = state.uiTheme === 'dark';
+      const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)';
+      const textColor = isDark ? '#8E8E98' : '#64748B';
+      const accentColor = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#0D9488';
+
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const inByMonth = new Array(12).fill(0);
+      const outByMonth = new Array(12).fill(0);
+      state.transactions.forEach(tx => {
+        const idx = Math.max(0, Math.min(11, (parseInt((tx.tanggal || '').slice(5, 7), 10) || 12) - 1));
+        if (tx.jenis === 'masuk') inByMonth[idx] += tx.nominal / 1000000;
+        else outByMonth[idx] += tx.nominal / 1000000;
+      });
+
+      const ctx1 = document.getElementById('chart-cashflow').getContext('2d');
+      if (cashflowChart) cashflowChart.destroy();
+      cashflowChart = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: months,
+          datasets: [
+            { label: 'Uang Masuk (Juta)', data: inByMonth, backgroundColor: '#10B981', borderRadius: 4 },
+            { label: 'Uang Keluar (Juta)', data: outByMonth, backgroundColor: accentColor, borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: { duration: 150 },
+          plugins: { legend: { labels: { color: textColor, font: { size: 11 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } },
+            y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } }
+          }
+        }
+      });
+
+      const subVals = Object.values(m.subRealization);
+      const hasSubData = subVals.some(v => v > 0);
+      const ctx2 = document.getElementById('chart-subprogram').getContext('2d');
+      if (subprogramChart) subprogramChart.destroy();
+      subprogramChart = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: hasSubData ? Object.keys(m.subRealization) : ['Belum ada pengeluaran'],
+          datasets: [{
+            data: hasSubData ? subVals : [1],
+            backgroundColor: hasSubData ? [accentColor, '#10B981', '#F59E0B', '#64748B'] : [isDark ? '#1E293B' : '#E4E4E7'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: { duration: 150 }, cutout: '68%',
+          plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { size: 11 }, boxWidth: 10 } } }
+        }
+      });
+    }
+
+    // ==========================================
+    // 9. TRANSACTION LIST + SWIPE GESTURE
+    // ==========================================
+    function getFilteredTransactions() {
+      const q = state.filters.search.toLowerCase().trim();
+      return state.transactions.filter(tx => {
+        if (state.filters.type !== 'all' && tx.jenis !== state.filters.type) return false;
+        if (state.filters.sub !== 'all' && tx.subBidang !== state.filters.sub) return false;
+        if (state.filters.book !== 'ALL' && tx.metode !== state.filters.book) return false;
+        if (state.filters.month && !(tx.tanggal || '').startsWith(state.filters.month)) return false;
+        if (q) {
+          const hay = `${tx.uraian} ${tx.noBukti} ${tx.penerima} ${tx.subBidang}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+    }
+
+    function renderTransactions() {
+      const list = document.getElementById('tx-list');
+      const items = getFilteredTransactions();
+      document.getElementById('tx-count-label').textContent = `${items.length} transaksi`;
+
+      if (items.length === 0) {
+        list.innerHTML = `<div class="ui-surface p-10 text-center text-xs ui-muted">Belum ada catatan uang masuk/keluar. Klik <b>Catat Uang Masuk / Keluar</b> untuk mulai mencatat.</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(tx => {
+        const isIn = tx.jenis === 'masuk';
+        const verified = tx.status === 'Terverifikasi';
+        return `
+          <div class="swipe-wrapper" data-tx-id="${escapeHtml(tx.id)}">
+            <div class="absolute inset-0 flex items-center justify-between px-4 pointer-events-none z-0 ui-subtle">
+              <span class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Verifikasi</span>
+              <span class="flex items-center gap-1.5 text-xs font-semibold" style="color: var(--accent);">Detail <i data-lucide="panel-right-open" class="w-4 h-4"></i></span>
+            </div>
+            <div class="swipe-content p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                  <span class="num ui-muted">${escapeHtml(tx.tanggal)}</span>
+                  <span class="num px-1.5 py-0.5 rounded ui-subtle font-medium">${escapeHtml(tx.noBukti)}</span>
+                  <span class="inline-flex items-center gap-1 font-semibold ${verified ? 'text-emerald-600' : 'text-amber-600'}">
+                    <span class="w-1.5 h-1.5 rounded-full ${verified ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                    ${escapeHtml(tx.status)}
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(tx.uraian)}</p>
+                <p class="text-[11px] ui-muted truncate">${escapeHtml(tx.subBidang)} • ${escapeHtml(tx.kategori)} • ${escapeHtml(tx.metode)} • ${escapeHtml(tx.penerima)}</p>
+              </div>
+              <div class="shrink-0">
+                <p class="num text-sm font-bold ${isIn ? 'text-emerald-600' : 'text-rose-600'}">${isIn ? '+' : '-'}${formatRupiah(tx.nominal)}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+    }
+
+    (function setupDelegatedTxSwipe() {
+      const listEl = document.getElementById('tx-list');
+      let activeContent = null, activeTxId = null, startX = 0, currentX = 0, moved = false;
+      listEl.addEventListener('pointerdown', e => {
+        const content = e.target.closest('.swipe-content');
+        if (!content) return;
+        const wrapper = content.closest('.swipe-wrapper');
+        if (!wrapper) return;
+        activeContent = content;
+        activeTxId = wrapper.dataset.txId;
+        startX = e.clientX; currentX = 0; moved = false;
+        activeContent.classList.add('dragging');
+      });
+      window.addEventListener('pointermove', e => {
+        if (!activeContent) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 6) moved = true;
+        currentX = Math.max(-100, Math.min(100, dx));
+        activeContent.style.transform = `translateX(${currentX}px)`;
+      });
+      function finishSwipe() {
+        if (!activeContent) return;
+        const txId = activeTxId;
+        const dx = currentX;
+        const wasMoved = moved;
+        activeContent.classList.remove('dragging');
+        activeContent.style.transform = 'translateX(0px)';
+        activeContent = null; activeTxId = null;
+        if (dx > 60) quickVerifyTx(txId);
+        else if (dx < -60 || !wasMoved) openDetailModal(txId);
+      }
+      window.addEventListener('pointerup', finishSwipe);
+      window.addEventListener('pointercancel', () => {
+        if (!activeContent) return;
+        activeContent.classList.remove('dragging');
+        activeContent.style.transform = 'translateX(0px)';
+        activeContent = null; activeTxId = null;
+      });
+    })();
+
+    function quickVerifyTx(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      tx.status = tx.status === 'Terverifikasi' ? 'Menunggu Verifikasi' : 'Terverifikasi';
+      pushTxToFirebase(tx);
+      recordLog('VERIFIKASI', `Mengubah status ${tx.noBukti} menjadi ${tx.status}`);
+      renderAll();
+      showToast(`${tx.noBukti}: ${tx.status}`);
+    }
+
+    function renderRekap(m) {
+      document.getElementById('rekap-grid').innerHTML = `
+        <div class="p-4 rounded-lg ui-subtle space-y-2">
+          <p class="font-bold text-sm mb-2">Posisi Kas &amp; Rekening</p>
+          <div class="flex justify-between"><span class="ui-muted">Rekening Bank / CMS:</span><b class="num">${formatRupiah(m.bankBal)}</b></div>
+          <div class="flex justify-between"><span class="ui-muted">Kas Tunai (Brankas):</span><b class="num">${formatRupiah(m.cashBal)}</b></div>
+          <div class="flex justify-between"><span class="ui-muted">Kartu Kredit Pemerintah (KKP):</span><b class="num">${formatRupiah(m.kkpBal)}</b></div>
+          <div class="flex justify-between pt-2 border-t ui-border"><b>Total Saldo Kas:</b><b class="num" style="color: var(--accent-text);">${formatRupiah(m.totalBalance)}</b></div>
+        </div>
+        <div class="p-4 rounded-lg ui-subtle space-y-2">
+          <p class="font-bold text-sm mb-2">Pengeluaran per Sub-Bidang</p>
+          ${Object.entries(m.subRealization).map(([k, v]) => `<div class="flex justify-between"><span class="ui-muted">${escapeHtml(k)}:</span><b class="num">${formatRupiah(v)}</b></div>`).join('')}
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 10. MODALS, FORMS, PRAYER & TUTORIAL
+    // ==========================================
+    const modalTx = document.getElementById('modal-tx');
+    const jenisInput = document.getElementById('tx-jenis');
+    const katSelect = document.getElementById('tx-kategori');
+
+    function setJenis(jenis) {
+      jenisInput.value = jenis;
+      document.querySelectorAll('.jenis-btn').forEach(btn => {
+        const active = btn.dataset.jenis === jenis;
+        btn.className = active ? 'jenis-btn py-2 rounded-md font-semibold ui-accent-btn' : 'jenis-btn py-2 rounded-md font-medium ui-muted';
+      });
+      const banner = document.getElementById('tx-jenis-banner');
+      if (banner) {
+        if (jenis === 'masuk') {
+          banner.className = 'px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 bg-emerald-50 text-emerald-700';
+          banner.innerHTML = '<i data-lucide="arrow-down-left" class="w-4 h-4 shrink-0"></i><span>Pastikan benar: Anda sedang mencatat <b>UANG MASUK</b></span>';
+        } else {
+          banner.className = 'px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 bg-rose-50 text-rose-700';
+          banner.innerHTML = '<i data-lucide="arrow-up-right" class="w-4 h-4 shrink-0"></i><span>Pastikan benar: Anda sedang mencatat <b>UANG KELUAR</b></span>';
+        }
+        lucide.createIcons();
+      }
+      const opts = jenis === 'masuk'
+        ? ['Pencairan Dana (UP/LS)', 'Penerimaan / Pengembalian', 'Transfer Masuk']
+        : ['Belanja Kegiatan', 'Honorarium & Narasumber', 'Belanja Event & Pameran', 'Perjalanan Dinas', 'Operasional Kantor'];
+      katSelect.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
+    }
+
+    function openJenisReminder() {
+      const m = document.getElementById('modal-jenis-reminder');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeJenisReminder() {
+      const m = document.getElementById('modal-jenis-reminder');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function openTxModal(editTx = null, initialJenis = 'keluar') {
+      document.getElementById('form-tx').reset();
+      if (editTx) {
+        editingTxId = editTx.id;
+        document.getElementById('tx-modal-title').textContent = 'Ubah Transaksi Kas';
+        setJenis(editTx.jenis);
+        document.getElementById('tx-tanggal').value = editTx.tanggal;
+        document.getElementById('tx-nobukti').value = editTx.noBukti;
+        document.getElementById('tx-subbidang').value = editTx.subBidang;
+        katSelect.value = editTx.kategori;
+        document.getElementById('tx-metode').value = editTx.metode;
+        document.getElementById('tx-penerima').value = editTx.penerima;
+        document.getElementById('tx-nominal').value = formatNominalDisplay(editTx.nominal, false);
+        document.getElementById('tx-uraian').value = editTx.uraian;
+      } else {
+        editingTxId = null;
+        document.getElementById('tx-modal-title').textContent = 'Catat Transaksi Kas Baru';
+        document.getElementById('tx-tanggal').value = new Date().toISOString().slice(0, 10);
+        setJenis(initialJenis);
+      }
+      modalTx.classList.remove('hidden'); modalTx.classList.add('flex');
+    }
+    function closeTxModal() { editingTxId = null; modalTx.classList.add('hidden'); modalTx.classList.remove('flex'); }
+
+    function openDetailModal(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      const modal = document.getElementById('modal-detail');
+      document.getElementById('detail-body').innerHTML = `
+        <div class="p-3.5 rounded-lg ui-subtle space-y-2">
+          <div class="flex justify-between"><span class="ui-muted">No. Bukti:</span><b class="num">${escapeHtml(tx.noBukti)}</b></div>
+          <div class="flex justify-between"><span class="ui-muted">Tanggal:</span><b class="num">${escapeHtml(tx.tanggal)}</b></div>
+          <div class="flex justify-between"><span class="ui-muted">Jenis:</span><b class="${tx.jenis === 'masuk' ? 'text-emerald-600' : 'text-rose-600'}">${tx.jenis === 'masuk' ? 'Uang Masuk' : 'Uang Keluar'}</b></div>
+          <div class="flex justify-between"><span class="ui-muted">Sub-Bidang:</span><b>${escapeHtml(tx.subBidang)}</b></div>
+          <div class="flex justify-between"><span class="ui-muted">Kategori / Rekening:</span><b>${escapeHtml(tx.kategori)} (${escapeHtml(tx.metode)})</b></div>
+          <div class="flex justify-between"><span class="ui-muted">Pihak Terkait:</span><b>${escapeHtml(tx.penerima)}</b></div>
+          <div class="flex justify-between pt-2 border-t ui-border"><span class="ui-muted">Nominal:</span><b class="num text-sm">${formatRupiah(tx.nominal)}</b></div>
+        </div>
+        <p><b>Uraian:</b> ${escapeHtml(tx.uraian)}</p>
+      `;
+      document.getElementById('detail-actions').innerHTML = `
+        <button type="button" id="btn-del-tx" class="spring-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100">Hapus</button>
+        <button type="button" id="btn-edit-tx" class="spring-btn px-3 py-1.5 rounded-lg text-xs font-semibold ui-subtle">Edit</button>
+        <button type="button" id="btn-toggle-spj" class="spring-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold ui-accent-btn">${tx.status === 'Terverifikasi' ? 'Batal Verifikasi' : 'Tandai Terverifikasi'}</button>
+      `;
+      document.getElementById('btn-edit-tx').onclick = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); openTxModal(tx); };
+      document.getElementById('btn-toggle-spj').onclick = () => { quickVerifyTx(tx.id); modal.classList.add('hidden'); modal.classList.remove('flex'); };
+      document.getElementById('btn-del-tx').onclick = () => {
+        openConfirmDialog({
+          title: 'Konfirmasi Hapus Transaksi',
+          desc: 'Data transaksi yang dihapus akan ikut terhapus dari sinkronisasi Firebase.',
+          summaryHtml: `<div>No. Bukti: <b class="num">${escapeHtml(tx.noBukti)}</b></div><div>Nominal: <b class="num">${formatRupiah(tx.nominal)}</b></div>`,
+          danger: true,
+          confirmText: 'Ya, Hapus Data',
+          onConfirm: () => {
+            state.transactions = state.transactions.filter(t => t.id !== tx.id);
+            removeTxFromFirebase(tx.id);
+            recordLog('HAPUS', `Menghapus ${tx.jenis === 'masuk' ? 'uang masuk' : 'uang keluar'} ${tx.noBukti} (${formatRupiah(tx.nominal)})`);
+            renderAll(); modal.classList.add('hidden'); modal.classList.remove('flex');
+            showToast(`Transaksi ${tx.noBukti} dihapus`, 'info');
+          }
+        });
+      };
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    const TUTORIAL_STEPS = [
+      {
+        icon: 'panel-left',
+        title: 'Sidebar Fleksibel & Keamanan PIN',
+        subtitle: 'Compact Ledger • Direktorat Budparekraf OIKN',
+        desc: 'Klik ikon sidebar di pojok kiri atas (atau tekan B) untuk menyembunyikan/menampilkan menu samping. Anda juga bisa mengaktifkan PIN SHA-256 di menu Keamanan & Sync.',
+        tip: 'Setiap perubahan data otomatis tercatat pada menu Log Perubahan.'
+      },
+      {
+        icon: 'flame',
+        title: 'Sinkronisasi Real-Time Firebase & GitHub',
+        subtitle: 'Data tersinkron lintas perangkat bendahara',
+        desc: 'Hubungkan Firebase Realtime Database di menu Keamanan & Sync agar setiap entri masuk/keluar langsung tampil live di seluruh perangkat tim bendahara.',
+        tip: 'Gunakan Push/Pull GitHub untuk cadangan snapshot JSON berkala.'
+      },
+      {
+        icon: 'square-check',
+        title: 'Konfirmasi Sebelum Simpan & Hapus',
+        subtitle: 'Mencegah kesalahan input atau penghapusan',
+        desc: 'Setiap kali Anda mencatat transaksi baru atau menghapus data, sistem menampilkan dialog konfirmasi untuk memastikan nomor bukti dan nominal sudah tepat.',
+        tip: 'Tekan tombol N kapan saja untuk membuka formulir catat transaksi.'
+      },
+      {
+        icon: 'move-horizontal',
+        title: 'Gesture Motion & Ekspor Data',
+        subtitle: 'Geser baris transaksi untuk aksi cepat',
+        desc: 'Di menu Uang Masuk & Keluar, geser baris ke KANAN untuk verifikasi cepat atau ke KIRI untuk detail/hapus. Unduh rekap ke CSV (Excel) di menu Rekap & Ekspor.',
+        tip: 'Kartu tutorial ini juga mendukung swipe gesture kiri/kanan!'
+      }
+    ];
+
+    function renderTutorialStep() {
+      const s = TUTORIAL_STEPS[tutorialStep];
+      document.getElementById('tut-step-badge').textContent = `LANGKAH ${tutorialStep + 1} / ${TUTORIAL_STEPS.length}`;
+      document.getElementById('tut-title').textContent = s.title;
+      document.getElementById('tut-subtitle').textContent = s.subtitle;
+      document.getElementById('tut-desc').textContent = s.desc;
+      document.getElementById('tut-tip').textContent = s.tip;
+      document.getElementById('tut-icon-wrap').innerHTML = `<i data-lucide="${s.icon}" class="w-5 h-5"></i>`;
+      document.getElementById('tut-dots').innerHTML = TUTORIAL_STEPS.map((_, idx) => `
+        <button type="button" data-tut-dot="${idx}" class="h-1.5 rounded-full transition-all ${idx === tutorialStep ? 'w-5' : 'w-1.5 opacity-30'}" style="background-color: var(--accent);"></button>
+      `).join('');
+      document.getElementById('tut-dots').querySelectorAll('[data-tut-dot]').forEach(dot => {
+        dot.addEventListener('click', () => { tutorialStep = Number(dot.dataset.tutDot); renderTutorialStep(); });
+      });
+      const isLastStep = tutorialStep === TUTORIAL_STEPS.length - 1;
+      document.getElementById('btn-tut-prev').style.visibility = tutorialStep === 0 ? 'hidden' : 'visible';
+      document.getElementById('btn-tut-skip').style.display = isLastStep ? 'none' : 'inline-flex';
+      document.getElementById('btn-tut-next').textContent = isLastStep ? 'Mulai Gunakan' : 'Lanjut';
+      lucide.createIcons();
+    }
+
+    function syncTutorialPref(checked) {
+      state.hideTutorial = Boolean(checked);
+      try {
+        if (state.hideTutorial) localStorage.setItem(TUTORIAL_PREF_KEY, '1');
+        else localStorage.removeItem(TUTORIAL_PREF_KEY);
+      } catch (e) {}
+    }
+
+    function openTutorial() {
+      tutorialStep = 0;
+      document.getElementById('tut-dont-show').checked = state.hideTutorial;
+      renderTutorialStep();
+      const m = document.getElementById('modal-tutorial');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeTutorial() {
+      syncTutorialPref(document.getElementById('tut-dont-show').checked);
+      const m = document.getElementById('modal-tutorial');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    document.getElementById('tut-dont-show').addEventListener('change', e => {
+      e.stopPropagation();
+      syncTutorialPref(e.target.checked);
+    });
+
+    document.getElementById('modal-tutorial').addEventListener('click', e => {
+      if (e.target.id === 'modal-tutorial') closeTutorial();
+    });
+
+    (function setupTutorialSwipe() {
+      const card = document.getElementById('tutorial-card');
+      let startX = 0, dragging = false;
+      card.addEventListener('pointerdown', e => { if (!e.target.closest('button, input, label')) { startX = e.clientX; dragging = true; } });
+      window.addEventListener('pointerup', e => {
+        if (!dragging) return; dragging = false;
+        const dx = e.clientX - startX;
+        if (dx < -50 && tutorialStep < TUTORIAL_STEPS.length - 1) { tutorialStep++; renderTutorialStep(); }
+        else if (dx > 50 && tutorialStep > 0) { tutorialStep--; renderTutorialStep(); }
+      });
+    })();
+
+    // Prayer Dialog
+    document.getElementById('btn-start-bismillah').addEventListener('click', () => {
+      const pm = document.getElementById('modal-prayer');
+      pm.classList.add('hidden');
+      pm.classList.remove('flex');
+      if (!state.hideTutorial) setTimeout(openTutorial, 200);
+    });
+    document.getElementById('btn-skip-prayer').addEventListener('click', () => {
+      const pm = document.getElementById('modal-prayer');
+      pm.classList.add('hidden');
+      pm.classList.remove('flex');
+    });
+
+    // ==========================================
+    // 10B. SCAN DOKUMEN HARD COPY (OCR & PARSER)
+    // ==========================================
+    let currentScanDataUrl = null;
+    const GEMINI_SCAN_KEY = 'kas_budparekraf_gemini_key_v1';
+
+    function setScanJenis(jenis) {
+      document.getElementById('scan-jenis').value = jenis;
+      document.querySelectorAll('.scan-jenis-btn').forEach(btn => {
+        const active = btn.dataset.scanJenis === jenis;
+        btn.className = active ? 'scan-jenis-btn py-2 rounded-md font-semibold ui-accent-btn' : 'scan-jenis-btn py-2 rounded-md font-medium ui-muted';
+      });
+      const opts = jenis === 'masuk'
+        ? ['Pencairan Dana (UP/LS)', 'Penerimaan / Pengembalian', 'Transfer Masuk']
+        : ['Belanja Kegiatan', 'Honorarium & Narasumber', 'Belanja Event & Pameran', 'Perjalanan Dinas', 'Operasional Kantor'];
+      document.getElementById('scan-kategori').innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
+    }
+    setScanJenis('keluar');
+    document.getElementById('scan-tanggal').value = new Date().toISOString().slice(0, 10);
+    document.querySelectorAll('.scan-jenis-btn').forEach(btn => btn.addEventListener('click', () => setScanJenis(btn.dataset.scanJenis)));
+
+    function handleScanFileSelect(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentScanDataUrl = reader.result;
+        const img = document.getElementById('scan-preview-img');
+        img.src = currentScanDataUrl;
+        document.getElementById('scan-preview-wrap').classList.remove('hidden');
+        const badge = document.getElementById('scan-confidence-badge');
+        badge.className = 'text-[10px] px-2.5 py-1 rounded-full font-semibold bg-sky-50 text-sky-700';
+        badge.textContent = 'Foto Siap Dipindai';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('input-scan-file').addEventListener('change', e => { handleScanFileSelect(e.target.files[0]); e.target.value = ''; });
+    document.getElementById('input-scan-camera').addEventListener('change', e => { handleScanFileSelect(e.target.files[0]); e.target.value = ''; });
+
+    function preprocessDocumentImage(dataUrl) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1800;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          if (document.getElementById('scan-enhance-chk').checked) {
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const enhanced = Math.max(0, Math.min(255, (gray - 128) * 1.45 + 138));
+              d[i] = d[i + 1] = d[i + 2] = enhanced;
+            }
+            ctx.putImageData(imgData, 0, 0);
+          }
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function parseIndonesianReceiptText(rawText) {
+      const text = String(rawText || '').trim();
+      const lower = text.toLowerCase();
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      // 1. Detect Jenis (masuk vs keluar)
+      const isMasuk = /(setoran|penerimaan|pencairan|sp2d|transfer masuk|uang persediaan|pengembalian dana|kredit masuk)/.test(lower)
+        && !/(kuitansi|kwitansi|faktur|nota|struk|belanja|dibayar kepada)/.test(lower);
+      const jenis = isMasuk ? 'masuk' : 'keluar';
+
+      // 2. Parse Tanggal (YYYY-MM-DD, DD/MM/YYYY, DD Bulan YYYY)
+      let tanggal = new Date().toISOString().slice(0, 10);
+      const monthMap = {
+        januari:'01', jan:'01', februari:'02', feb:'02', pebruari:'02', maret:'03', mar:'03',
+        april:'04', apr:'04', mei:'05', may:'05', juni:'06', jun:'06', juli:'07', jul:'07',
+        agustus:'08', agu:'08', aug:'08', september:'09', sep:'09', oktober:'10', okt:'10', oct:'10',
+        november:'11', nov:'11', nopember:'11', desember:'12', des:'12', dec:'12'
+      };
+      const isoMatch = text.match(/\b(20\d{2})[-\/](0?[1-9]|1[0-2])[-\/](0?[1-9]|[12]\d|3[01])\b/);
+      const dmyMatch = text.match(/\b(0?[1-9]|[12]\d|3[01])[-\/](0?[1-9]|1[0-2])[-\/](20\d{2})\b/);
+      const wordDateMatch = lower.match(/\b(0?[1-9]|[12]\d|3[01])\s+(januari|jan|februari|feb|pebruari|maret|mar|april|apr|mei|may|juni|jun|juli|jul|agustus|agu|aug|september|sep|oktober|okt|oct|november|nov|nopember|desember|des|dec)\s+(20\d{2})\b/);
+      if (isoMatch) {
+        tanggal = `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+      } else if (dmyMatch) {
+        tanggal = `${dmyMatch[3]}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[1].padStart(2, '0')}`;
+      } else if (wordDateMatch) {
+        tanggal = `${wordDateMatch[3]}-${monthMap[wordDateMatch[2]]}-${wordDateMatch[1].padStart(2, '0')}`;
+      }
+
+      // 3. Parse No. Bukti
+      let noBukti = 'DOC-' + new Date().toISOString().slice(2, 10).replace(/-/g, '');
+      const noMatch = text.match(/(?:no\.?\s*bukti|no\.?\s*nota|no\.?\s*faktur|no\.?\s*kwitansi|no\.?\s*kuitansi|nomor|no\.?|ref(?:erensi)?)\s*[:#]?\s*([A-Z0-9][A-Z0-9\/-]{2,28})/i);
+      if (noMatch) noBukti = noMatch[1].trim();
+
+      // 4. Parse Nominal (prioritize Total/Jumlah/Dibayar lines)
+      let nominal = 0;
+      const extractAmounts = str => {
+        const matches = str.match(/(?:rp\.?|idr)?\s*\d{1,3}(?:[.,]\d{3})+(?:[.,-]\d{2}|,-)?|(?:rp\.?|idr)\s*\d{4,12}/gi) || [];
+        return matches.map(m => {
+          const cleaned = m.replace(/,-$/, '').replace(/[.,]\d{2}$/, '').replace(/\D/g, '');
+          return Number(cleaned) || 0;
+        }).filter(n => n >= 100 && n <= 100000000000);
+      };
+      const priorityLines = lines.filter(l => /(grand\s*total|total\s*dibayar|total\s*bayar|total|jumlah|sejumlah|nominal|nilai|dibayar)/i.test(l));
+      let candidates = [];
+      priorityLines.forEach(l => candidates.push(...extractAmounts(l)));
+      if (candidates.length === 0) candidates = extractAmounts(text);
+      if (candidates.length > 0) nominal = Math.max(...candidates);
+
+      // 5. Parse Pihak Terkait / Rekanan
+      let penerima = '';
+      const partyMatch = text.match(/(?:kepada|penerima|rekanan|vendor|toko|diterima\s+dari|dari)\s*[:\-]?\s*([^\n]{3,60})/i);
+      if (partyMatch) {
+        penerima = partyMatch[1].trim();
+      } else {
+        const orgLine = lines.find(l => /^(cv\.?|pt\.?|ud\.?|toko|warung|hotel|resto|koperasi|yayasan)\b/i.test(l));
+        penerima = orgLine || (lines[0] ? lines[0].slice(0, 50) : 'Rekanan / Pihak Terkait');
+      }
+
+      // 6. Parse Metode / Rekening
+      let metode = 'Bank/CMS';
+      if (/(kas\s*tunai|tunai|cash)/i.test(lower)) metode = 'Kas Tunai';
+      else if (/(kkp|kartu\s*kredit)/i.test(lower)) metode = 'KKP';
+
+      // 7. Classify Sub-Bidang & Kategori
+      let subBidang = 'Operasional Sekretariat';
+      if (/(budaya|adat|tari|seni|festival|sanggar|tradisi|upacara)/i.test(lower)) subBidang = 'Kebudayaan & Adat';
+      else if (/(wisata|ekowisata|hotel|tiket|pesona|destinasi|guide)/i.test(lower)) subBidang = 'Pariwisata & Ekowisata';
+      else if (/(ekraf|kreatif|umkm|pameran|desain|kuliner|kriya|souvenir)/i.test(lower)) subBidang = 'Ekonomi Kreatif & UMKM';
+
+      // 8. Parse Uraian
+      let uraian = '';
+      const uraianMatch = text.match(/(?:untuk\s+pembayaran|keperluan|uraian|keterangan|item)\s*[:\-]?\s*([^\n]{4,120})/i);
+      if (uraianMatch) uraian = uraianMatch[1].trim();
+      else uraian = lines.slice(0, 2).join(' - ').slice(0, 100) || 'Dokumen hasil pindai';
+
+      return { jenis, tanggal, noBukti, nominal, penerima, metode, subBidang, uraian };
+    }
+
+    function applyParsedToScanForm(parsed, label = 'Terjemahan Selesai') {
+      setScanJenis(parsed.jenis === 'masuk' ? 'masuk' : 'keluar');
+      if (parsed.tanggal) document.getElementById('scan-tanggal').value = parsed.tanggal;
+      if (parsed.noBukti) document.getElementById('scan-nobukti').value = parsed.noBukti;
+      if (parsed.subBidang) document.getElementById('scan-subbidang').value = parsed.subBidang;
+      if (parsed.metode) document.getElementById('scan-metode').value = parsed.metode;
+      if (parsed.penerima) document.getElementById('scan-penerima').value = parsed.penerima;
+      if (parsed.nominal) document.getElementById('scan-nominal').value = formatNominalDisplay(parsed.nominal, false);
+      if (parsed.uraian) document.getElementById('scan-uraian').value = parsed.uraian;
+
+      const badge = document.getElementById('scan-confidence-badge');
+      badge.className = 'text-[10px] px-2.5 py-1 rounded-full font-semibold bg-emerald-50 text-emerald-700';
+      badge.textContent = label;
+    }
+
+    document.getElementById('btn-reparse-scan').addEventListener('click', () => {
+      const txt = document.getElementById('scan-raw-text').value;
+      if (!txt.trim()) return showToast('Teks hasil baca masih kosong', 'error');
+      const parsed = parseIndonesianReceiptText(txt);
+      applyParsedToScanForm(parsed, 'Diterjemahkan dari Teks');
+      showToast('Data berhasil diterjemahkan ke formulir');
+    });
+
+    document.getElementById('btn-run-ocr').addEventListener('click', async () => {
+      if (!currentScanDataUrl) return showToast('Pilih atau ambil foto dokumen terlebih dahulu', 'error');
+      if (typeof Tesseract === 'undefined') return showToast('Mesin OCR belum termuat (periksa internet)', 'error');
+
+      const progWrap = document.getElementById('scan-progress-wrap');
+      const progBar = document.getElementById('scan-progress-bar');
+      const progTxt = document.getElementById('scan-progress-text');
+      const progPct = document.getElementById('scan-progress-pct');
+      progWrap.classList.remove('hidden');
+
+      try {
+        const processedUrl = await preprocessDocumentImage(currentScanDataUrl);
+        const worker = await Tesseract.createWorker('ind+eng', 1, {
+          logger: m => {
+            if (m.status) progTxt.textContent = m.status === 'recognizing text' ? 'Membaca teks dokumen...' : 'Menyiapkan bahasa OCR...';
+            if (typeof m.progress === 'number') {
+              const pct = Math.round(m.progress * 100);
+              progBar.style.width = pct + '%';
+              progPct.textContent = pct + '%';
+            }
+          }
+        });
+        const { data } = await worker.recognize(processedUrl);
+        await worker.terminate();
+
+        document.getElementById('scan-raw-text').value = data.text || '';
+        const parsed = parseIndonesianReceiptText(data.text || '');
+        applyParsedToScanForm(parsed, `OCR Lokal (${Math.round(data.confidence || 0)}% yakin)`);
+        showToast('Dokumen berhasil dibaca & diterjemahkan!');
+      } catch (err) {
+        showToast('Gagal memindai dokumen: ' + err.message, 'error');
+      } finally {
+        setTimeout(() => progWrap.classList.add('hidden'), 1000);
+      }
+    });
+
+    document.getElementById('btn-run-gemini-ocr').addEventListener('click', async () => {
+      if (!currentScanDataUrl) return showToast('Pilih atau ambil foto dokumen terlebih dahulu', 'error');
+      const apiKey = document.getElementById('scan-gemini-key').value.trim();
+      if (!apiKey) return showToast('Masukkan Gemini API Key terlebih dahulu', 'error');
+      try { localStorage.setItem(GEMINI_SCAN_KEY, apiKey); } catch (e) {}
+
+      const badge = document.getElementById('scan-confidence-badge');
+      badge.className = 'text-[10px] px-2.5 py-1 rounded-full font-semibold bg-amber-50 text-amber-700';
+      badge.textContent = 'Menganalisis via Gemini Vision...';
+
+      try {
+        const [meta, b64] = currentScanDataUrl.split(',');
+        const mimeType = (meta.match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
+        const prompt = 'Ekstrak dokumen keuangan Indonesia ini menjadi JSON murni tanpa markdown dengan key: jenis ("masuk" atau "keluar"), tanggal ("YYYY-MM-DD"), noBukti, nominal (angka integer tanpa titik), penerima, metode ("Bank/CMS", "Kas Tunai", atau "KKP"), subBidang ("Kebudayaan & Adat", "Pariwisata & Ekowisata", "Ekonomi Kreatif & UMKM", atau "Operasional Sekretariat"), uraian, dan rawText (seluruh teks pada dokumen).';
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: b64 } }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        const rawOut = json?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(rawOut.replace(/```json|```/g, '').trim());
+        if (parsed.rawText) document.getElementById('scan-raw-text').value = parsed.rawText;
+        applyParsedToScanForm(parsed, 'AI Gemini Vision (Akurasi Tinggi)');
+        showToast('Dokumen diterjemahkan sangat detail dengan Gemini Vision!');
+      } catch (err) {
+        badge.className = 'text-[10px] px-2.5 py-1 rounded-full font-semibold bg-rose-50 text-rose-700';
+        badge.textContent = 'Gagal Scan AI';
+        showToast('Gagal Gemini Vision: ' + err.message, 'error');
+      }
+    });
+
+    document.getElementById('form-scan-tx').addEventListener('submit', e => {
+      e.preventDefault();
+      const jenis = document.getElementById('scan-jenis').value;
+      const nominal = parseNominal(document.getElementById('scan-nominal').value);
+      if (nominal < 1) {
+        showToast('Nominal transaksi harus lebih dari Rp 0', 'error');
+        document.getElementById('scan-nominal').focus();
+        return;
+      }
+      const newTx = {
+        id: 'TX-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        tanggal: document.getElementById('scan-tanggal').value,
+        noBukti: document.getElementById('scan-nobukti').value.trim(),
+        jenis,
+        kategori: document.getElementById('scan-kategori').value,
+        subBidang: document.getElementById('scan-subbidang').value,
+        uraian: document.getElementById('scan-uraian').value.trim(),
+        metode: document.getElementById('scan-metode').value,
+        penerima: document.getElementById('scan-penerima').value.trim(),
+        nominal,
+        status: jenis === 'masuk' ? 'Terverifikasi' : 'Menunggu Verifikasi'
+      };
+
+      openConfirmDialog({
+        title: 'Simpan Hasil Scan Dokumen?',
+        desc: 'Data hasil pindai dokumen akan dimasukkan ke buku kas dan langsung disinkronkan.',
+        summaryHtml: `
+          <div>Jenis: <b class="${jenis === 'masuk' ? 'text-emerald-600' : 'text-rose-600'}">${jenis === 'masuk' ? 'Uang Masuk' : 'Uang Keluar'}</b></div>
+          <div>No. Bukti: <b class="num">${escapeHtml(newTx.noBukti)}</b></div>
+          <div>Nominal: <b class="num">${formatRupiah(newTx.nominal)}</b></div>
+          <div>Rekanan: <b>${escapeHtml(newTx.penerima)}</b></div>
+        `,
+        confirmText: 'Ya, Simpan & Sinkronkan',
+        onConfirm: () => {
+          state.transactions.unshift(newTx);
+          pushTxToFirebase(newTx);
+          recordLog('TAMBAH', `[Scan Dokumen] Mencatat ${jenis === 'masuk' ? 'uang masuk' : 'uang keluar'} ${newTx.noBukti} (${formatRupiah(newTx.nominal)})`);
+          renderAll();
+          switchTab('bku');
+          showToast(`Dokumen ${newTx.noBukti} tersimpan & disinkronkan!`);
+        }
+      });
+    });
+
+    // ==========================================
+    // 11. EVENTS & INIT
+    // ==========================================
+    const TAB_TITLES = {
+      overview: 'Ringkasan Kas Masuk & Keluar',
+      bku: 'Daftar Uang Masuk & Keluar',
+      logs: 'Log Perubahan Data Bendahara',
+      scan: 'Scan Dokumen Hard Copy (OCR)',
+      cashflow: 'Rekapitulasi & Ekspor Data',
+      settings: 'Keamanan, Tema & Sinkronisasi'
+    };
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      document.getElementById('page-title').textContent = TAB_TITLES[tabName] || 'Dashboard';
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.style.backgroundColor = active ? 'var(--accent)' : 'transparent';
+        btn.style.color = active ? '#FFFFFF' : 'inherit';
+        btn.classList.toggle('opacity-80', !active);
+      });
+      triggerScrollReveals();
+      if (window.innerWidth < 1024) {
+        document.body.classList.remove('sidebar-mobile-open');
+        document.getElementById('mobile-sidebar-backdrop').classList.add('hidden');
+      }
+    }
+
+    function switchSettingsSubtab(name) {
+      document.querySelectorAll('.settings-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(`settings-panel-${name}`);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.settings-subtab').forEach(btn => {
+        const active = btn.dataset.settingsTab === name;
+        btn.className = active
+          ? 'settings-subtab spring-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold ui-accent-btn'
+          : 'settings-subtab spring-btn px-3.5 py-1.5 rounded-lg text-xs font-medium ui-muted';
+      });
+      triggerScrollReveals();
+    }
+    document.querySelectorAll('.settings-subtab').forEach(btn => btn.addEventListener('click', () => switchSettingsSubtab(btn.dataset.settingsTab)));
+
+    document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll('[data-goto-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab)));
+
+    document.getElementById('btn-sync').addEventListener('click', async () => {
+      const icon = document.getElementById('sync-icon');
+      icon.classList.add('animate-spin');
+      if (state.firebaseConnected && fbTxRef) {
+        const map = {};
+        state.transactions.forEach(t => { map[t.id] = t; });
+        try { await fbTxRef.set(map); if (fbPaguRef) await fbPaguRef.set(state.pagu); } catch (e) {}
+      }
+      const ghCfg = getGhConfig(false);
+      if (ghCfg.repo && ghCfg.token) await pushToGitHub(true);
+      setTimeout(() => {
+        icon.classList.remove('animate-spin');
+        renderAll();
+        showToast(state.firebaseConnected || (ghCfg.repo && ghCfg.token) ? 'Tersinkronisasi otomatis ke Cloud' : 'Data lokal diperbarui');
+      }, 350);
+    });
+
+    document.querySelectorAll('.currency-input').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const raw = inp.value;
+        const sel = inp.selectionStart || 0;
+        const digitsBefore = raw.slice(0, sel).replace(/\D/g, '').length;
+        const digits = raw.replace(/\D/g, '');
+        if (!digits) { inp.value = ''; return; }
+        const formatted = Number(digits).toLocaleString('id-ID');
+        inp.value = formatted;
+        let count = 0, pos = formatted.length;
+        for (let i = 0; i < formatted.length; i++) {
+          if (/\d/.test(formatted[i])) count++;
+          if (count === digitsBefore) { pos = i + 1; break; }
+        }
+        if (digitsBefore === 0) pos = 0;
+        try { inp.setSelectionRange(pos, pos); } catch (e) {}
+      });
+    });
+
+    document.getElementById('btn-new-tx').addEventListener('click', openJenisReminder);
+    document.getElementById('btn-close-jenis-reminder').addEventListener('click', closeJenisReminder);
+    document.getElementById('btn-pick-keluar').addEventListener('click', () => { closeJenisReminder(); openTxModal(null, 'keluar'); });
+    document.getElementById('btn-pick-masuk').addEventListener('click', () => { closeJenisReminder(); openTxModal(null, 'masuk'); });
+    document.getElementById('btn-close-tx-modal').addEventListener('click', closeTxModal);
+    document.getElementById('btn-cancel-tx').addEventListener('click', closeTxModal);
+    document.querySelectorAll('.jenis-btn').forEach(btn => btn.addEventListener('click', () => setJenis(btn.dataset.jenis)));
+
+    document.getElementById('form-tx').addEventListener('submit', e => {
+      e.preventDefault();
+      const jenis = jenisInput.value;
+      const nominal = parseNominal(document.getElementById('tx-nominal').value);
+      if (nominal < 1) {
+        showToast('Nominal transaksi harus lebih dari Rp 0', 'error');
+        document.getElementById('tx-nominal').focus();
+        return;
+      }
+      const existingTx = editingTxId ? state.transactions.find(t => t.id === editingTxId) : null;
+      const newTx = {
+        id: existingTx ? existingTx.id : ('TX-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        tanggal: document.getElementById('tx-tanggal').value,
+        noBukti: document.getElementById('tx-nobukti').value.trim(),
+        jenis,
+        kategori: katSelect.value,
+        subBidang: document.getElementById('tx-subbidang').value,
+        uraian: document.getElementById('tx-uraian').value.trim(),
+        metode: document.getElementById('tx-metode').value,
+        penerima: document.getElementById('tx-penerima').value.trim(),
+        nominal,
+        status: existingTx ? existingTx.status : (jenis === 'masuk' ? 'Terverifikasi' : 'Menunggu Verifikasi')
+      };
+
+      openConfirmDialog({
+        title: existingTx ? 'Konfirmasi Perubahan Transaksi' : 'Konfirmasi Simpan Transaksi',
+        desc: existingTx ? 'Data transaksi akan diperbarui dan langsung tersinkronisasi otomatis.' : 'Pastikan nomor bukti, sub-bidang, dan nominal sudah benar sebelum disimpan.',
+        summaryHtml: `
+          <div>Jenis: <b class="${jenis === 'masuk' ? 'text-emerald-600' : 'text-rose-600'}">${jenis === 'masuk' ? 'Uang Masuk' : 'Uang Keluar'}</b></div>
+          <div>No. Bukti: <b class="num">${escapeHtml(newTx.noBukti)}</b></div>
+          <div>Nominal: <b class="num">${formatRupiah(newTx.nominal)}</b></div>
+          <div>Pihak Terkait: <b>${escapeHtml(newTx.penerima)}</b></div>
+        `,
+        confirmText: existingTx ? 'Ya, Perbarui Data' : 'Ya, Simpan Data',
+        onConfirm: () => {
+          if (existingTx) {
+            const idx = state.transactions.findIndex(t => t.id === existingTx.id);
+            if (idx !== -1) state.transactions[idx] = newTx;
+            recordLog('UBAH', `Mengubah ${jenis === 'masuk' ? 'uang masuk' : 'uang keluar'} ${newTx.noBukti} menjadi ${formatRupiah(newTx.nominal)}`);
+          } else {
+            state.transactions.unshift(newTx);
+            recordLog('TAMBAH', `Mencatat ${jenis === 'masuk' ? 'uang masuk' : 'uang keluar'} ${newTx.noBukti} sebesar ${formatRupiah(newTx.nominal)}`);
+          }
+          pushTxToFirebase(newTx);
+          closeTxModal();
+          renderAll();
+          showToast(existingTx ? `Transaksi ${newTx.noBukti} diperbarui` : `Transaksi ${newTx.noBukti} tersimpan`);
+        }
+      });
+    });
+
+    document.getElementById('form-pagu').addEventListener('submit', e => {
+      e.preventDefault();
+      state.pagu = {
+        'Kebudayaan & Adat': parseNominal(document.getElementById('pagu-budaya').value),
+        'Pariwisata & Ekowisata': parseNominal(document.getElementById('pagu-wisata').value),
+        'Ekonomi Kreatif & UMKM': parseNominal(document.getElementById('pagu-ekraf').value),
+        'Operasional Sekretariat': parseNominal(document.getElementById('pagu-sekre').value)
+      };
+      syncPaguInputs();
+      try { localStorage.setItem(PAGU_KEY, JSON.stringify(state.pagu)); } catch (err) {}
+      scheduleAutoSync();
+      recordLog('SISTEM', 'Memperbarui Pagu Anggaran Sub-Program');
+      renderAll();
+      showToast('Pagu anggaran diperbarui');
+    });
+
+    document.getElementById('btn-clear-all-data').addEventListener('click', () => {
+      openConfirmDialog({
+        title: 'Kosongkan Semua Transaksi?',
+        desc: 'Seluruh data transaksi kas akan dihapus permanen (lokal dan Firebase jika terhubung).',
+        danger: true,
+        confirmText: 'Ya, Kosongkan Semua',
+        onConfirm: () => {
+          state.transactions = [];
+          if (state.firebaseConnected && fbTxRef) { try { fbTxRef.set(null); } catch (e) {} }
+          scheduleAutoSync();
+          recordLog('HAPUS', 'Mengosongkan seluruh daftar transaksi kas');
+          renderAll();
+          showToast('Semua transaksi dikosongkan', 'info');
+        }
+      });
+    });
+
+    document.getElementById('btn-close-detail').addEventListener('click', () => {
+      document.getElementById('modal-detail').classList.add('hidden');
+      document.getElementById('modal-detail').classList.remove('flex');
+    });
+
+    document.getElementById('search-tx').addEventListener('input', e => { state.filters.search = e.target.value; renderTransactions(); });
+    document.getElementById('filter-type').addEventListener('change', e => { state.filters.type = e.target.value; renderTransactions(); });
+    document.getElementById('filter-sub').addEventListener('change', e => { state.filters.sub = e.target.value; renderTransactions(); });
+    document.getElementById('filter-book').addEventListener('change', e => { state.filters.book = e.target.value; renderTransactions(); });
+    document.getElementById('filter-month').addEventListener('change', e => { state.filters.month = e.target.value; renderTransactions(); });
+    document.getElementById('btn-print-rekap').addEventListener('click', () => window.print());
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const headers = ['ID', 'Tanggal', 'No Bukti', 'Jenis', 'Sub Bidang', 'Kategori', 'Uraian', 'Metode', 'Pihak Terkait', 'Nominal', 'Status'];
+      const rows = state.transactions.map(t => [
+        t.id, t.tanggal, t.noBukti, t.jenis, t.subBidang, t.kategori,
+        `"${(t.uraian || '').replace(/"/g, '""')}"`, t.metode,
+        `"${(t.penerima || '').replace(/"/g, '""')}"`, t.nominal, t.status
+      ].join(','));
+      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `Kas_Budparekraf_OIKN_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+      URL.revokeObjectURL(url); showToast('CSV diunduh');
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ transactions: state.transactions, pagu: state.pagu, logs: state.logs }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `Backup_Kas_Budparekraf_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      URL.revokeObjectURL(url); showToast('Backup JSON diunduh');
+    });
+
+    document.getElementById('input-import-json').addEventListener('change', e => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.transactions)) {
+            state.transactions = data.transactions;
+            if (data.pagu) {
+              state.pagu = { ...state.pagu, ...data.pagu };
+              try { localStorage.setItem(PAGU_KEY, JSON.stringify(state.pagu)); } catch (err) {}
+              syncPaguInputs();
+            }
+            saveStateLocal();
+            if (state.firebaseConnected && fbTxRef) {
+              const map = {};
+              state.transactions.forEach(t => { map[t.id] = t; });
+              fbTxRef.set(map);
+              if (fbPaguRef) fbPaguRef.set(state.pagu);
+            }
+            recordLog('SISTEM', 'Mengimpor cadangan data JSON');
+            renderAll(); showToast('Data JSON dipulihkan');
+          } else showToast('Format JSON tidak valid', 'error');
+        } catch (err) { showToast('Gagal membaca JSON', 'error'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    function openDisclaimerModal() {
+      const m = document.getElementById('modal-disclaimer');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeDisclaimerModal() {
+      const m = document.getElementById('modal-disclaimer');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    document.getElementById('btn-open-disclaimer').addEventListener('click', openDisclaimerModal);
+    document.getElementById('btn-open-disclaimer-settings').addEventListener('click', openDisclaimerModal);
+    document.getElementById('btn-close-disclaimer').addEventListener('click', closeDisclaimerModal);
+    document.getElementById('btn-ok-disclaimer').addEventListener('click', closeDisclaimerModal);
+    document.getElementById('modal-disclaimer').addEventListener('click', e => { if (e.target.id === 'modal-disclaimer') closeDisclaimerModal(); });
+
+    // Smooth Scroll Progress, Header Elevation & Back-to-Top (rAF throttled for 60fps)
+    let scrollRaf = false;
+    window.addEventListener('scroll', () => {
+      if (scrollRaf) return;
+      scrollRaf = true;
+      requestAnimationFrame(() => {
+        scrollRaf = false;
+        const y = window.scrollY || document.documentElement.scrollTop || 0;
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docH > 0 ? Math.min(100, Math.round((y / docH) * 100)) : 0;
+        const bar = document.getElementById('scroll-progress-bar');
+        if (bar) bar.style.width = pct + '%';
+        document.body.classList.toggle('is-scrolled', y > 16);
+        const topBtn = document.getElementById('btn-scroll-top');
+        if (topBtn) topBtn.classList.toggle('visible', y > 220);
+      });
+    }, { passive: true });
+
+    document.getElementById('btn-scroll-top').addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Smooth Scroll-Reveal Observer
+    const revealObserver = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.06 })
+      : null;
+
+    function triggerScrollReveals() {
+      const targets = document.querySelectorAll('main .tab-view:not(.hidden) .ui-surface');
+      targets.forEach((el, idx) => {
+        el.classList.add('reveal-item');
+        el.style.transitionDelay = Math.min(idx * 45, 220) + 'ms';
+        if (revealObserver) {
+          el.classList.remove('is-visible');
+          revealObserver.observe(el);
+        } else {
+          el.classList.add('is-visible');
+        }
+      });
+    }
+
+    // Drawer Swipe-Right-to-Dismiss Gesture (#modal-tx & #modal-detail)
+    function attachDrawerSwipeDismiss(modalId, closeFn) {
+      const modal = document.getElementById(modalId);
+      const panel = modal?.firstElementChild;
+      if (!modal || !panel) return;
+      let startX = 0, dx = 0, dragging = false;
+      panel.addEventListener('pointerdown', e => {
+        if (e.target.closest('input, select, textarea, button')) return;
+        startX = e.clientX; dx = 0; dragging = true;
+        panel.style.transition = 'none';
+      });
+      window.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        dx = Math.max(0, e.clientX - startX);
+        if (dx > 6) panel.style.transform = `translateX(${dx}px)`;
+      });
+      window.addEventListener('pointerup', () => {
+        if (!dragging) return;
+        dragging = false;
+        panel.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+        if (dx > 110) {
+          panel.style.transform = '';
+          closeFn();
+        } else {
+          panel.style.transform = 'translateX(0px)';
+        }
+      });
+    }
+    attachDrawerSwipeDismiss('modal-tx', closeTxModal);
+    attachDrawerSwipeDismiss('modal-detail', () => {
+      document.getElementById('modal-detail').classList.add('hidden');
+      document.getElementById('modal-detail').classList.remove('flex');
+    });
+
+    document.getElementById('btn-open-tutorial').addEventListener('click', openTutorial);
+    document.getElementById('btn-mobile-tutorial').addEventListener('click', openTutorial);
+    document.getElementById('btn-close-tutorial').addEventListener('click', closeTutorial);
+    document.getElementById('btn-tut-skip').addEventListener('click', closeTutorial);
+    document.getElementById('btn-tut-prev').addEventListener('click', () => { if (tutorialStep > 0) { tutorialStep--; renderTutorialStep(); } });
+    document.getElementById('btn-tut-next').addEventListener('click', () => {
+      if (tutorialStep < TUTORIAL_STEPS.length - 1) { tutorialStep++; renderTutorialStep(); }
+      else closeTutorial();
+    });
+
+    document.addEventListener('keydown', e => {
+      const lockOpen = !document.getElementById('lock-screen').classList.contains('hidden');
+      const prayerOpen = !document.getElementById('modal-prayer').classList.contains('hidden');
+      if (lockOpen || prayerOpen) return;
+      const confirmOpen = !document.getElementById('modal-confirm').classList.contains('hidden');
+      if (confirmOpen) {
+        if (e.key === 'Escape') closeConfirmDialog();
+        return;
+      }
+      const tutOpen = !document.getElementById('modal-tutorial').classList.contains('hidden');
+      if (tutOpen) {
+        if (e.key === 'ArrowRight' && tutorialStep < TUTORIAL_STEPS.length - 1) { tutorialStep++; renderTutorialStep(); }
+        else if (e.key === 'ArrowLeft' && tutorialStep > 0) { tutorialStep--; renderTutorialStep(); }
+        else if (e.key === 'Escape') closeTutorial();
+        return;
+      }
+      if (e.key === 'Escape') {
+        const dm = document.getElementById('modal-disclaimer');
+        if (!dm.classList.contains('hidden')) { closeDisclaimerModal(); return; }
+        const jr = document.getElementById('modal-jenis-reminder');
+        if (!jr.classList.contains('hidden')) { closeJenisReminder(); return; }
+        if (!modalTx.classList.contains('hidden')) { closeTxModal(); return; }
+        const det = document.getElementById('modal-detail');
+        if (!det.classList.contains('hidden')) { det.classList.add('hidden'); det.classList.remove('flex'); return; }
+      }
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      if (e.key.toLowerCase() === 'n') openJenisReminder();
+      else if (e.key.toLowerCase() === 't') openTutorial();
+      else if (e.key.toLowerCase() === 'b') toggleSidebar();
+      else if (e.key.toLowerCase() === 'd') toggleDarkMode();
+      else if (e.key === '/') { e.preventDefault(); switchTab('bku'); document.getElementById('search-tx').focus(); }
+    });
+
+    window.addEventListener('load', () => {
+      loadStateLocal();
+      applySidebarState();
+      applyUiTheme(state.uiTheme, false);
+      updatePinBadge();
+      switchTab('overview');
+      renderAll();
+      resetIdleTimer();
+
+      document.getElementById('active-role-label').textContent = 'Bendahara';
+      document.getElementById('sec-idle-lock').value = String(state.idleMinutes || 0);
+      syncPaguInputs();
+
+      if (state.pinHash) {
+        const lockEl = document.getElementById('lock-screen');
+        lockEl.classList.remove('hidden');
+        lockEl.classList.add('flex');
+      }
+
+      try {
+        const fbRaw = localStorage.getItem(FB_CONFIG_KEY);
+        if (fbRaw) {
+          const fbCfg = JSON.parse(fbRaw);
+          document.getElementById('fb-apikey').value = fbCfg.apiKey || '';
+          document.getElementById('fb-dburl').value = fbCfg.databaseURL || '';
+          document.getElementById('fb-projectid').value = fbCfg.projectId || '';
+          document.getElementById('fb-auth-email').value = fbCfg.email || '';
+          connectFirebase(fbCfg, true);
+        }
+        const ghRaw = localStorage.getItem(GH_CONFIG_KEY);
+        if (ghRaw) {
+          const ghCfg = JSON.parse(ghRaw);
+          document.getElementById('gh-repo').value = ghCfg.repo || '';
+          document.getElementById('gh-branch').value = ghCfg.branch || 'main';
+          document.getElementById('gh-path').value = ghCfg.path || 'data/kas_budparekraf.json';
+          document.getElementById('gh-token').value = ghCfg.token || '';
+          document.getElementById('gh-autosave').checked = ghCfg.autosave !== false;
+          updateSyncIndicators(state.firebaseConnected);
+          if (!localStorage.getItem(FB_CONFIG_KEY) && ghCfg.repo && state.transactions.length === 0) {
+            pullFromGitHub(true);
+          }
+        }
+      } catch (e) {}
+
+      // Show Bismillah opening prayer dialog on startup (after unlock if PIN is active)
+      if (!state.pinHash) {
+        prayerShown = true;
+        setTimeout(() => {
+          const pm = document.getElementById('modal-prayer');
+          pm.classList.remove('hidden');
+          pm.classList.add('flex');
+          lucide.createIcons();
+        }, 250);
+      }
+    });
+  </script>
+</body>
+</html>
